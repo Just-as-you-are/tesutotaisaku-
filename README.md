@@ -8,6 +8,9 @@
 2. Settings → Pages → Source を **GitHub Actions** にする
 3. `https://<ユーザー名>.github.io/<リポジトリ名>/` で公開されます
 
+## AI機能（講義の自動作成・質問）
+- Claudeアプリ内で開くとそのまま使えます。
+- GitHub Pagesなど外部で開く場合は、ボードタブの「APIキー」欄にAnthropicのAPIキーを入力すると使えます。キーはブラウザのlocalStorageにだけ保存され、api.anthropic.comにだけ送られます。共用PCでは使わないでください。
+
 ## 注意
-- 「AIで講義を作る」「質問する」は、Claudeアプリ内で開いたときだけ使えます。GitHub Pages上では使えず、その旨のメッセージが出ます。それ以外の機能はそのまま動きます。
-- 学習記録はブラウザのlocalStorageに保存されます（端末ごと）。
+- 学習記録とAPIキーはブラウザのlocalStorageに保存されます（端末ごと）。

@@ -153,6 +153,7 @@ textarea{width:100%;min-height:130px;resize:vertical;border:1.5px solid var(--in
 .bd-gt{font-weight:700;margin-bottom:8px}.bd-gt small{display:block;font-weight:400;color:var(--ink2);font-size:12px}
 .bd-gen input[type=file]{width:100%;font:inherit;font-size:14px;margin-bottom:8px}
 .bd-gen textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.bd-key{margin-bottom:8px;font-size:13px}.bd-key summary{cursor:pointer;color:var(--ink2)}.bd-key input{flex:1;min-width:0;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
 .bd-st{margin-top:8px;font-size:13px;color:var(--ink2)}
 .bd-chk{margin-top:16px}.bd-chk h3{font-size:15px;margin:0 0 8px}
 .bd-chk details{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:6px;background:var(--paper)}
@@ -630,14 +631,35 @@ var TUTORS=[
 ];
 var TUTOR=store.get('kk-tutor','nora');
 function tutor(){return TUTORS.filter(function(t){return t.id===TUTOR})[0]||TUTORS[1]}
+
+function b64(blob){return new Promise(function(ok,ng){var r=new FileReader();r.onload=function(){ok(String(r.result).split(',')[1])};r.onerror=ng;r.readAsDataURL(blob)})}
+async function getAI(){
+  try{if(typeof claude!=='undefined'){var s=await claude.use('sample');if(s)return {
+    img:async function(){try{var l=await s.limits();return !!(l&&l.images)}catch(e){return false}},
+    json:function(p,o){return s.json(p,o)},
+    text:async function(p,o){var r=await s(p,o);return r.text}}}}catch(e){}
+  var key=store.get('kk-apikey','');if(!key)return null;
+  async function call(p,o){
+    var c=[];
+    if(o&&o.images){for(var i=0;i<o.images.length;i++){var b=o.images[i];c.push({type:'image',source:{type:'base64',media_type:b.type||'image/jpeg',data:await b64(b)}})}}
+    c.push({type:'text',text:p});
+    var r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:4096,messages:[{role:'user',content:c}]})});
+    var j=await r.json();
+    if(!r.ok)throw new Error((j&&j.error&&j.error.message)||('HTTP '+r.status));
+    var t=(j.content||[]).map(function(x){return x.text||''}).join('');
+    if(o&&o.onText)o.onText({text:t});
+    return t;
+  }
+  return {img:async function(){return true},text:call,json:async function(p,o){var t=await call(p,o),m=t.match(/\{[\s\S]*\}/);if(!m)throw new Error('AIの返答を読み取れませんでした');return JSON.parse(m[0])}};
+}
 async function bdAsk(){
   var q=$('#bdQ').value.trim(),out=$('#bdAns');if(!q)return;
   bdStop();out.textContent='考え中…';
   try{
-    var sample=await claude.use('sample');
-    if(!sample){out.textContent='この環境ではAI機能を使えません（Claudeアプリ内で開いてください）。';return}
+    var ai=await getAI();
+    if(!ai){out.textContent='AIを使うには、上の「APIキー」欄にキーを入力してください。';return}
     var cur=BOARD[BD.i],ctx=BOARD.map(function(s,k){return (k+1)+'. '+s.t+'：'+s.h+'／'+s.say}).join('\n');
-    var r=await sample('あなたは'+tutor().tone+'です。生徒が講義の途中で質問しました。講義の内容を根拠に、高校生にもわかる日本語で3〜6文で答えてください。講義にない内容は「講義の範囲外ですが」と断ってから短く補足してください。\n\n【講義の全体】\n'+ctx+'\n\n【いま見ている場面】'+cur.t+'：'+cur.h+'\n\n【質問】'+q,{cache:false,onText:function(x){out.textContent=x.text}});
+    var r={text:await ai.text('あなたは'+tutor().tone+'です。生徒が講義の途中で質問しました。講義の内容を根拠に、高校生にもわかる日本語で3〜6文で答えてください。講義にない内容は「講義の範囲外ですが」と断ってから短く補足してください。\n\n【講義の全体】\n'+ctx+'\n\n【いま見ている場面】'+cur.t+'：'+cur.h+'\n\n【質問】'+q,{cache:false,onText:function(x){out.textContent=x.text}})};
     out.textContent=r.text;
   }catch(e){out.textContent='うまくいきませんでした：'+((e&&e.message)||'不明なエラー')}
 }
@@ -669,18 +691,18 @@ async function bdGenerate(){
   if(!files.length&&!paste){st.textContent='ファイルを選ぶか、テキストを貼ってください。';return}
   btn.disabled=true;st.textContent='資料を読み込み中…';
   try{
-    var sample=await claude.use('sample');
-    if(!sample){st.textContent='この環境ではAI機能を使えません（Claudeアプリ内で開いてください）。';btn.disabled=false;return}
+    var ai=await getAI();
+    if(!ai){st.textContent='AIを使うには、上の「APIキー」欄にキーを入力してください。';btn.disabled=false;return}
     var text=paste,imgs=[],names=[];
     for(var i=0;i<files.length;i++){var r=await bdRead(files[i]);names.push(files[i].name);text+='\n'+r.text;imgs=imgs.concat(r.images)}
     imgs=imgs.slice(0,8);text=text.slice(0,30000);
     var opts={modelTier:'default'};
-    if(imgs.length){var lim=await sample.limits();if(!lim||!lim.images){st.textContent='この環境では画像を読み取れません。テキストかPDF（文字入り）を使ってください。';btn.disabled=false;return}opts.images=imgs}
+    if(imgs.length){if(!(await ai.img())){st.textContent='この環境では画像を読み取れません。テキストかPDF（文字入り）を使ってください。';btn.disabled=false;return}opts.images=imgs}
     st.textContent='AIが資料を分析して講義を作成中…（十数秒〜1分）';
     var prompt='あなたは高校生向けの、'+tutor().tone+'です。語り(say)はその先生らしい口調にしてください。次の学習資料（テキストまたは添付画像）を分析し、ホワイトボード講義を作ってください。資料に書かれた内容だけを根拠にし、資料にない事実は足さないこと。\n'
      +'出力はJSONのみ（説明やコードフェンス不要）：{"name":"資料の短いタイトル","scenes":[{"t":"短い見出し(10字以内)","h":"その場面の主題(20字以内)","lines":["板書1行目","板書2行目","板書3行目"],"say":"先生の語り(話し言葉、70〜130字)","flow":["図解の手順や因果を表す短いラベル(各12字以内、3〜5個。流れが無ければ省略)"]}],"check":[{"q":"確認問題","a":"答え"}]}\n'
      +'条件：scenesは4〜7個。linesは各2〜4行で短く、重要語は**太字**、要点は==強調==で囲む。最後の場面は「まとめ」。checkは4〜6問の一問一答。日本語で。\n\n【資料】\n'+(text||'（添付画像を参照）');
-    var res=await sample.json(prompt,opts);
+    var res=await ai.json(prompt,opts);
     if(!res||!res.scenes||!res.scenes.length)throw new Error('講義を作れませんでした。もう一度試してください。');
     var scenes=res.scenes.slice(0,8).map(function(s){return {t:String(s.t||'').slice(0,20),h:String(s.h||'').slice(0,40),lines:(s.lines||[]).slice(0,5).map(function(l){return fmt(String(l))}),say:String(s.say||''),f:(Array.isArray(s.flow)?s.flow:[]).slice(0,5).map(function(x){return String(x).slice(0,16)})}}).filter(function(s){return s.say});
     var check=(res.check||[]).slice(0,8).map(function(c){return {q:String(c.q||''),a:String(c.a||'')}});
@@ -695,6 +717,7 @@ function renderBoard(){
   var el=$('#p-board');
   el.innerHTML='<div class="bd-gen"><div class="bd-gt">📎 自分の資料から講義をつくる<small>現在：'+esc(BD_NAME)+'</small></div>'
    +'<div class="bd-tut" id="bdTut">'+TUTORS.map(function(t){return '<button data-t="'+t.id+'" aria-pressed="'+(t.id===TUTOR)+'"><b>'+t.n+'</b><span>'+t.d+'</span></button>'}).join('')+'</div>'
+   +'<details class="bd-key"><summary>APIキー（Claudeアプリ外で使う場合）</summary><p>Anthropicの<a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">APIキー</a>を入力すると、GitHub公開版でもAI機能が使えます。キーはこの端末のブラウザにだけ保存され、AnthropicのAPIにだけ送られます。共用PCでは使わないでください。</p><div class="bd-ctl"><input type="password" id="bdKey" placeholder="sk-ant-..." autocomplete="off" value="'+(store.get('kk-apikey','')?'••••••••':'')+'"><button id="bdKeySave">保存</button><button id="bdKeyDel">削除</button></div></details>'
    +'<input type="file" id="bdFile" multiple accept=".pdf,image/*,.txt,.md,.csv,text/plain">'
    +'<textarea id="bdPaste" rows="2" placeholder="またはここにノートの文章を貼り付け"></textarea>'
    +'<div class="bd-ctl"><button class="main" id="bdGenGo">AIで講義を作る</button>'+(BOARD!==BD_DEFAULT?'<button id="bdReset">最初の講義に戻す</button>':'')+'</div>'
@@ -708,6 +731,8 @@ function renderBoard(){
    +(BD.speech?'<button id="bdMute" aria-pressed="'+BD.mute+'">'+(BD.mute?'🔇':'🔊')+'</button>':'')+'</div>'
    +'<div class="bd-dots" id="bdDots">'+BOARD.map(function(s,k){return '<button data-k="'+k+'">'+esc(s.t)+'</button>'}).join('')+'</div>';
   $('#bdGenGo').onclick=bdGenerate;
+  $('#bdKeySave').onclick=function(){var v=$('#bdKey').value.trim();if(v&&v.indexOf('•')<0){store.set('kk-apikey',v);$('#bdKey').value='••••••••';$('#bdGenSt').textContent='APIキーを保存しました。'}};
+  $('#bdKeyDel').onclick=function(){store.set('kk-apikey','');$('#bdKey').value='';$('#bdGenSt').textContent='APIキーを削除しました。'};
   $$('#bdTut button').forEach(function(b){b.onclick=function(){TUTOR=b.dataset.t;store.set('kk-tutor',TUTOR);$$('#bdTut button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')})}});
   var qa=document.createElement('div');qa.className='bd-qa';
   qa.innerHTML='<h3>💬 わからないことを質問</h3><div class="bd-ctl"><input id="bdQ" type="text" placeholder="例：タンジマートって何？"><button class="main" id="bdAsk">聞く</button></div><div class="bd-ans" id="bdAns" aria-live="polite"></div>';
