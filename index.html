@@ -1,0 +1,963 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>開国テスト対策</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+</head>
+<body>
+<style>
+/* Layout: study-notebook on grid paper. Sticky tab bar, one working panel at a time.
+   Hidden terms sit under a "red sheet" (赤シート); correct answers get a red-pen circle. */
+:root{
+  --bg:#f2f3f7; --paper:#ffffff; --ink:#1b2236; --ink2:#586079; --line:#d8dbe5; --grid:#e6e8ef;
+  --red:#c42d39; --red-soft:#fbe3e5; --sheet:#d4424d; --hl:#fff0a6; --blue:#2c4db0; --blue-soft:#e3e9fb;
+  --ng:#4b5472;
+  --f-disp:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  --f-hand:"Klee One","Yu Kyokasho","Hiragino Maru Gothic ProN",cursive;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12151e; --paper:#1a1f2b; --ink:#e8ebf3; --ink2:#99a1b9; --line:#2c3346; --grid:#1b2030;
+  --red:#ff7681; --red-soft:#3b2027; --sheet:#b5323e; --hl:#4d4310; --blue:#93b1ff; --blue-soft:#202a49; --ng:#a7b0cc; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12151e; --paper:#1a1f2b; --ink:#e8ebf3; --ink2:#99a1b9; --line:#2c3346; --grid:#1b2030;
+  --red:#ff7681; --red-soft:#3b2027; --sheet:#b5323e; --hl:#4d4310; --blue:#93b1ff; --blue-soft:#202a49; --ng:#a7b0cc; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background-color:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.75;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px;min-height:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:6px}
+.wrap{max-width:980px;margin:0 auto}
+header.top{padding:22px 0 10px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
+.kicker{font-size:12px;letter-spacing:.14em;color:var(--ink2);font-weight:700;width:100%}
+h1{font-family:var(--f-disp);font-weight:800;font-size:clamp(28px,6vw,40px);line-height:1.2;margin:0;text-wrap:balance}
+.sub{color:var(--ink2);font-size:14px}
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:var(--bg);padding:8px 0;border-bottom:2px solid var(--ink)}
+nav.tabs button{border:0;background:transparent;padding:8px 2px;font-weight:700;font-size:14px;color:var(--ink2);border-radius:8px;min-height:44px}
+nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+main{padding-top:20px;display:grid;gap:16px}
+.panel[hidden]{display:none}
+.card{background:var(--paper);border:1.5px solid var(--ink);border-radius:10px;padding:18px;box-shadow:3px 3px 0 var(--ink)}
+.card h2{font-family:var(--f-disp);font-size:20px;margin:0 0 10px;line-height:1.3}
+.muted{color:var(--ink2);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--ink);background:var(--paper);border-radius:999px;padding:6px 14px;font-weight:500;font-size:14px;min-height:40px}
+.chip[aria-pressed="true"],.chip[aria-checked="true"]{background:var(--ink);color:var(--bg)}
+.chip small{opacity:.7;margin-left:4px}
+.field{display:grid;gap:8px;margin-top:16px}
+.field>b{font-size:13px;letter-spacing:.08em;color:var(--ink2)}
+.btn{border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);padding:10px 22px;border-radius:8px;font-weight:700;min-height:46px}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.stats-line{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--ink2);margin-top:12px}
+.stats-line b{color:var(--ink);font-family:var(--f-hand);font-size:18px}
+
+/* drill */
+.qmeta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--ink2);margin-bottom:10px}
+.tag{background:var(--blue-soft);color:var(--blue);padding:2px 10px;border-radius:4px;font-weight:700;font-size:12px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;background:var(--red)}
+.q{font-size:clamp(18px,3.6vw,22px);line-height:1.7;margin:0 0 16px;font-weight:500;text-wrap:pretty}
+.ansform{display:flex;gap:8px;flex-wrap:wrap}
+.ansform input{flex:1 1 220px;min-width:0;border:0;border-bottom:2.5px solid var(--ink);background:transparent;padding:8px 4px;font-family:var(--f-hand);font-size:22px;border-radius:0}
+.verdict{display:flex;gap:16px;align-items:center;margin-top:16px;padding-top:16px;border-top:1.5px dashed var(--line)}
+.verdict svg{flex:none;width:68px;height:68px}
+.maru path{stroke:var(--red);stroke-width:5;fill:none;stroke-linecap:round;stroke-dasharray:190;stroke-dashoffset:190;animation:draw .5s ease-out forwards}
+.batsu path{stroke:var(--ng);stroke-width:5;fill:none;stroke-linecap:round}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.maru path{animation:none;stroke-dashoffset:0}}
+.correct{font-family:var(--f-hand);font-size:clamp(22px,5vw,30px);font-weight:600;color:var(--red);line-height:1.4;overflow-wrap:anywhere}
+.note{font-size:14px;color:var(--ink2);margin-top:4px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.score{font-family:var(--f-hand);font-size:56px;line-height:1.1;color:var(--red)}
+.misslist{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.misslist li{padding:10px 12px;background:var(--red-soft);border-radius:8px;font-size:15px}
+.misslist b{font-family:var(--f-hand);color:var(--red);font-size:17px}
+
+/* red sheet */
+.sheetbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.regions{display:flex;gap:6px;flex-wrap:wrap}
+.sheet-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.col{background:var(--paper);border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;min-width:0}
+.col h3{margin:0;background:var(--ink);color:var(--bg);font-family:var(--f-disp);font-size:16px;padding:8px 12px}
+.col ol{list-style:none;margin:0;padding:6px 12px 12px;display:grid}
+.col li{padding:9px 0;border-bottom:1px dashed var(--line);font-size:15px;line-height:1.85;overflow-wrap:anywhere}
+.col li:last-child{border-bottom:0}
+.yr{display:inline-block;font-family:var(--f-hand);font-weight:600;color:var(--blue);margin-right:6px}
+.cz{display:inline-block;min-width:3em;padding:0 .3em;margin:0 .1em;border-radius:4px;background:var(--sheet);color:transparent;cursor:pointer;user-select:none;line-height:1.5;transition:background .15s,color .15s}
+.cz.on{background:var(--hl);color:var(--red);font-weight:700}
+@media (max-width:899px){
+  .sheet-grid{grid-template-columns:1fr}
+  .col:not(.is-active){display:none}
+}
+@media (min-width:900px){.regions{display:none}}
+
+/* essay */
+details.essay{background:var(--paper);border:1.5px solid var(--ink);border-radius:10px}
+details.essay>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;gap:10px;align-items:flex-start;font-weight:500}
+details.essay>summary::-webkit-details-marker{display:none}
+details.essay>summary::before{content:"＋";font-weight:700;color:var(--red);flex:none}
+details.essay[open]>summary::before{content:"－"}
+.grade{margin-left:auto;font-family:var(--f-hand);font-size:20px;color:var(--red);flex:none}
+.ebody{padding:0 16px 16px;display:grid;gap:12px}
+textarea{width:100%;min-height:130px;resize:vertical;border:1.5px solid var(--ink);border-radius:8px;background:var(--bg);padding:10px 12px;font-size:16px;line-height:1.8}
+.kw{display:flex;flex-wrap:wrap;gap:6px}
+.kw span{border-radius:6px;padding:3px 10px;font-size:14px;border:1.5px solid var(--line);color:var(--ink2)}
+.kw span.hit{border-color:var(--red);background:var(--red-soft);color:var(--red);font-weight:700}
+.model{background:var(--hl);border-radius:8px;padding:12px 14px;font-family:var(--f-hand);font-size:17px;line-height:1.9}
+
+/* years */
+.evlist{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.ev{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--paper);border:1.5px solid var(--ink);border-radius:8px;padding:10px 12px;min-height:52px}
+.ev .no{flex:none;width:30px;height:30px;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;font-family:var(--f-hand);font-weight:600}
+.ev.picked .no{border:2px solid var(--red);color:var(--red);background:var(--red-soft)}
+.ev .yy{margin-left:auto;font-family:var(--f-hand);font-weight:600;color:var(--blue);flex:none}
+.ev.ok{background:var(--red-soft)}
+.ev.ng{opacity:.8}
+
+/* log */
+.ubar{display:grid;grid-template-columns:minmax(0,9em) 1fr auto;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.ubar .track{height:14px;background:var(--line);border-radius:7px;overflow:hidden;display:flex}
+.ubar .track i{display:block;height:100%}
+.ubar .m{background:var(--red)}
+.ubar .w{background:var(--ink2)}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--ink2);flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+@media (max-width:480px){.ubar{grid-template-columns:1fr auto}.ubar .track{grid-column:1/-1;order:3}}
+.bd-stage{background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:16px 16px 14px;min-height:300px;background-image:radial-gradient(var(--grid) 1px,transparent 1px);background-size:18px 18px}
+.bd-title{font-family:var(--f-hand);font-size:20px;font-weight:700;margin:0 0 10px}
+.bd-title mark{background:linear-gradient(transparent 55%,var(--hl) 55%);color:inherit}
+.bd-line{font-family:var(--f-hand);font-size:17px;line-height:1.7;margin:2px 0;opacity:0;transform:translateY(4px);transition:opacity .5s,transform .5s}
+.bd-line.on{opacity:1;transform:none}
+.bd-line b{color:var(--red);font-weight:700}
+.bd-line i{font-style:normal;background:linear-gradient(transparent 55%,var(--hl) 55%)}
+.bd-cap{margin:12px 0 0;padding:12px 14px;border-radius:12px;background:var(--blue-soft);font-size:15px;line-height:1.7;min-height:3.6em}
+.bd-cap .dim{color:var(--ink2);opacity:.55}
+.bd-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.bd-ctl button{font:inherit;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
+.bd-ctl button.main{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700}
+.bd-ctl button[aria-pressed=true]{background:var(--blue-soft);border-color:var(--blue);color:var(--blue)}
+.bd-bar{height:6px;border-radius:3px;background:var(--line);margin:12px 0 0;overflow:hidden}
+.bd-bar>div{height:100%;width:0;background:var(--blue);transition:width .3s}
+.bd-dots{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.bd-dots button{font:inherit;font-size:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink2);border-radius:8px;padding:5px 9px;cursor:pointer}
+.bd-dots button[aria-current=true]{border-color:var(--blue);color:var(--blue);background:var(--blue-soft)}
+.bd-gen{border:1.5px dashed var(--blue);background:var(--blue-soft);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.bd-gt{font-weight:700;margin-bottom:8px}.bd-gt small{display:block;font-weight:400;color:var(--ink2);font-size:12px}
+.bd-gen input[type=file]{width:100%;font:inherit;font-size:14px;margin-bottom:8px}
+.bd-gen textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.bd-st{margin-top:8px;font-size:13px;color:var(--ink2)}
+.bd-chk{margin-top:16px}.bd-chk h3{font-size:15px;margin:0 0 8px}
+.bd-chk details{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:6px;background:var(--paper)}
+.bd-chk summary{cursor:pointer}.bd-chk p{margin:8px 0 0;color:var(--red);font-weight:700}
+.bd-tut{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:8px}
+.bd-tut button{font:inherit;text-align:left;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;padding:7px 10px;cursor:pointer;display:flex;flex-direction:column;min-height:44px}
+.bd-tut button span{font-size:11px;color:var(--ink2)}
+.bd-tut button[aria-pressed=true]{border-color:var(--blue);background:var(--paper);box-shadow:0 0 0 2px var(--blue-soft) inset,0 0 0 1px var(--blue)}
+.bd-flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.bd-flow span{font-family:var(--f-body);font-size:13px;border:1.5px solid var(--blue);background:var(--blue-soft);color:var(--blue);border-radius:10px;padding:4px 10px}
+.bd-flow em{font-style:normal;color:var(--ink2)}
+.bd-qa{margin-top:16px}.bd-qa h3{font-size:15px;margin:0 0 8px}
+.bd-qa input{flex:1;min-width:0;font:inherit;padding:9px 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink)}
+.bd-ans{margin-top:8px;white-space:pre-wrap;line-height:1.7;font-size:14.5px}
+.empty{padding:18px;border:1.5px dashed var(--line);border-radius:10px;color:var(--ink2);text-align:center}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="kicker">歴史総合　第4章</div>
+    <h1>開国テスト対策</h1>
+    <div class="sub">アジア諸国の変容と日本の開国</div>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="学習メニュー">
+    <button role="tab" id="t-board" data-tab="board">ボード</button>
+    <button role="tab" id="t-drill" data-tab="drill">ドリル</button>
+    <button role="tab" id="t-sheet" data-tab="sheet">赤シート</button>
+    <button role="tab" id="t-essay" data-tab="essay">記述</button>
+    <button role="tab" id="t-years" data-tab="years">年代</button>
+    <button role="tab" id="t-log" data-tab="log">記録</button>
+  </nav>
+  <main>
+    <section class="panel" id="p-board" role="tabpanel" aria-labelledby="t-board"></section>
+    <section class="panel" id="p-drill" role="tabpanel" aria-labelledby="t-drill" hidden></section>
+    <section class="panel" id="p-sheet" role="tabpanel" aria-labelledby="t-sheet" hidden></section>
+    <section class="panel" id="p-essay" role="tabpanel" aria-labelledby="t-essay" hidden></section>
+    <section class="panel" id="p-years" role="tabpanel" aria-labelledby="t-years" hidden></section>
+    <section class="panel" id="p-log" role="tabpanel" aria-labelledby="t-log" hidden></section>
+  </main>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var mem={};
+var store={
+  get:function(k,d){try{var v=localStorage.getItem(k);if(v!==null)return JSON.parse(v)}catch(e){} return (k in mem)?mem[k]:d},
+  set:function(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function hash(s){var h=5381;for(var i=0;i<s.length;i++){h=((h<<5)+h+s.charCodeAt(i))|0}return (h>>>0).toString(36)}
+
+/* ---------- 単元 ---------- */
+var UNITS=[
+  {id:'west',name:'西アジア'},
+  {id:'india',name:'インド・東南アジア'},
+  {id:'qing',name:'清（アヘン戦争〜洋務運動）'},
+  {id:'japan',name:'日本の開国'}
+];
+var UNAME={};UNITS.forEach(function(u){UNAME[u.id]=u.name});
+
+/* ---------- 一問一答 ---------- */
+var QS=[];
+function Q(u,q,a,alts,note){QS.push({id:hash(u+q),u:u,q:q,a:a,alts:alts||[],note:note||''})}
+
+/* 西アジア */
+Q('west','18世紀後半からヨーロッパ諸国がアジアに進出し、アジア諸国の政治・経済・産業などが大きく変化したことを何というか。','西洋の衝撃');
+Q('west','1798年、イギリスのインド航路を阻むためエジプトに遠征したフランスの人物は誰か。','ナポレオン');
+Q('west','1805年にエジプトの実権を握り、近代化を進めて事実上独立した人物は誰か。','ムハンマド=アリー',['ムハンマドアリー','ムハンマド・アリー','ムハンマド＝アリー']);
+Q('west','1821〜29年の独立戦争でオスマン帝国から独立した、バルカン半島の国はどこか。','ギリシア',['ギリシャ']);
+Q('west','1831年の第1次エジプト=トルコ戦争の結果、ムハンマド=アリーが割譲を受けた地域はどこか。','シリア');
+Q('west','1838年にオスマン帝国がイギリスと結んだ、イギリス有利の不平等条約を何というか。','トルコ=イギリス通商条約',['イギリス=トルコ通商条約','トルコイギリス通商条約','トルコ・イギリス通商条約']);
+Q('west','1839年に始まったオスマン帝国の近代化改革（恩恵改革）を何というか。','タンジマート');
+Q('west','宗教や民族にかかわらず、帝国の全住民に平等な権利を認めて団結をはかる考えを何というか。','オスマン主義');
+Q('west','1876年に発布された、アジア初の近代的憲法を何というか。','ミドハト憲法');
+Q('west','ミドハト憲法を起草した大宰相は誰か。','ミドハト=パシャ',['ミドハトパシャ','ミドハト・パシャ']);
+Q('west','1877年のロシア=トルコ戦争を口実に憲法を停止し、専制政治を行ったスルタンは誰か。','アブデュルハミト2世',['アブデュルハミト二世','アブデュルハミト']);
+Q('west','1877年に起こったロシアとオスマン帝国の戦争を何というか。','ロシア=トルコ戦争',['露土戦争','ロシアトルコ戦争','ロシア・トルコ戦争']);
+Q('west','1878年、ビスマルクの主催でロシアの南下政策の成果が縮小された国際会議を何というか。','ベルリン会議');
+Q('west','サン=ステファノ条約（1878年）でロシアの保護下で自治国となり、エーゲ海に面していた国はどこか。','ブルガリア','','ロシアの南下政策（黒海→地中海）にとって重要な位置にあった。');
+Q('west','1869年に開通し、エジプトの財政悪化の一因となった運河は何か。','スエズ運河');
+Q('west','スエズ運河を建設したフランス人外交官は誰か。','レセップス');
+Q('west','1875年、イギリスがスエズ運河会社の株式を買収したときの首相は誰か。','ディズレーリ');
+Q('west','近代化の費用や戦費をまかなうために借りた、英仏の影響力拡大につながった借金を何というか。','外債');
+Q('west','国や民族を超えたムスリムの団結を呼びかけて列強に対抗しようとした思想を何というか。','パン=イスラーム主義',['パンイスラーム主義','パン・イスラーム主義','パン＝イスラーム主義']);
+Q('west','パン=イスラーム主義を唱えた思想家は誰か。','アフガーニー');
+Q('west','1881年、「エジプト人のためのエジプト」を掲げて反乱を起こした軍人は誰か。','オラービー',['ウラービー']);
+Q('west','オラービーの反乱を鎮圧し、エジプトを事実上の保護国としたのはどの国か。','イギリス');
+Q('west','サファヴィー朝の滅亡後、イランに成立した王朝は何か。','カージャール朝',['ガージャール朝','ガージャール','カージャール']);
+Q('west','1828年、ロシアがカージャール朝に領事裁判権などを認めさせた条約は何か。','トルコマンチャーイ条約');
+Q('west','イランをめぐって勢力争いをした、ロシアともう一国はどこか。','イギリス','','ロシア＝陸路の南下政策の実現、イギリス＝インドの確保とロシアへの警戒。');
+Q('west','1891年、イギリスのタバコ利権独占に反対してイランで起こった運動は何か。','タバコ=ボイコット運動',['タバコボイコット運動','タバコ・ボイコット運動','タバコ＝ボイコット運動']);
+Q('west','1905年、憲法制定や国会開設を目指してイランで起こった運動は何か。','イラン立憲革命',['立憲革命']);
+Q('west','18世紀なかばにアラビア半島に建国された王国は何か。','ワッハーブ王国',['サウード朝','ワッハーブ王国(サウード朝)','サウード王国']);
+Q('west','1839年にオスマン帝国で始まった近代化改革が始まった年は西暦何年か。','1839',['1839年']);
+Q('west','ミドハト憲法が発布された年は西暦何年か。','1876',['1876年']);
+Q('west','スエズ運河が開通した年は西暦何年か。','1869',['1869年']);
+
+/* インド・東南アジア */
+Q('india','16世紀に成立し、17世紀末にインドのほぼ全域を支配した帝国は何か。','ムガル帝国');
+Q('india','18世紀以降、インドに進出したイギリスの組織は何か。','東インド会社');
+Q('india','ポンディシェリやシャンデルナゴルを拠点としたのは、どの国の勢力か。','フランス');
+Q('india','1744年からイギリスとフランスがインドの地方勢力と結んで戦った戦争を何というか。','カーナティック戦争');
+Q('india','1757年、イギリス東インド会社軍がベンガル太守・フランス連合軍に勝った戦いは何か。','プラッシーの戦い');
+Q('india','1765年に東インド会社がベンガル地方で獲得した、税を集める権利を何というか。','ディーワーニー',['徴税権','ディワーニー']);
+Q('india','1767〜99年、イギリスが南インドの支配を確立した戦争は何か。','マイソール戦争');
+Q('india','1775〜1818年、イギリスがデカン高原西部を支配した、中部インドのヒンドゥー勢力との戦争は何か。','マラーター戦争');
+Q('india','1845〜49年、イギリスがインド北部のパンジャーブ地方を支配した戦争は何か。','シク戦争');
+Q('india','藩王国を通じて統治させ、軍事権・外交権は東インド会社が持つ支配方法を何というか。','間接統治');
+Q('india','東インド会社が雇ったインド人傭兵を何というか。','シパーヒー',['セポイ']);
+Q('india','1857年にシパーヒーの反乱をきっかけに北インド全域へ広がった反乱を何というか。','インド大反乱',['シパーヒーの反乱']);
+Q('india','インド大反乱の指導者で「インドのジャンヌ・ダルク」と称された人物は誰か。','ラクシュミー=バーイ',['ラクシュミーバーイ','ラクシュミー・バーイ','ラクシュミー＝バーイ']);
+Q('india','ムガル帝国最後の皇帝で、反乱鎮圧後に流刑となった人物は誰か。','バハードゥル=シャー2世',['バハードゥル=シャー二世','バハードゥルシャー2世','バハードゥル・シャー2世','バハードゥル＝シャー2世']);
+Q('india','1858年に解散し、インドが本国による直接統治に切り替わるきっかけとなった組織は何か。','東インド会社');
+Q('india','1877年に成立し、ヴィクトリア女王が初代皇帝となった国家は何か。','インド帝国',['英領インド帝国']);
+Q('india','インド帝国の初代皇帝となったイギリスの女王は誰か。','ヴィクトリア女王',['ビクトリア女王','ヴィクトリア','ビクトリア']);
+Q('india','1885年にインド人エリート層が結成し、のちに反英的傾向を強めた組織は何か。','インド国民会議');
+Q('india','1905年、インド総督カーゾンが出したベンガルを東西に分ける法令は何か。','ベンガル分割令',['ベンガル分割']);
+Q('india','ベンガル分割令を出したインド総督は誰か。','カーゾン');
+Q('india','ベンガル分割令で東ベンガルに多数派だったのは、どの宗教の信徒か。','イスラーム教徒',['ムスリム','イスラーム','イスラム教徒','イスラム教']);
+Q('india','ベンガル分割のように、民衆を宗教などで分けて統治しやすくする方法を何というか。','分割統治');
+Q('india','1906年、国民会議派が反英の立場で大会を開いた、ベンガル地方の都市はどこか。','カルカッタ');
+Q('india','カルカッタ大会の4綱領のうち、「国産品の愛用」を何というか。','スワデーシ');
+Q('india','カルカッタ大会の4綱領のうち、「自治（民族独立）の獲得」を何というか。','スワラージ');
+Q('india','1906年、イギリスが組織させたイスラーム教徒中心の親英的な団体は何か。','全インド=ムスリム連盟',['全インドムスリム連盟','全インド・ムスリム連盟','全インド＝ムスリム連盟']);
+Q('india','1887年、フランスがベトナム・カンボジア・ラオスを合わせて形成した連邦を何というか。','フランス領インドシナ連邦',['仏領インドシナ連邦','インドシナ連邦']);
+Q('india','1884〜85年、ベトナムの宗主権をめぐって清とフランスの間で戦われた戦争は何か。','清仏戦争');
+Q('india','東南アジアで唯一独立を維持した国はどこか。','タイ');
+Q('india','タイで近代化政策を進めた国王は誰か。','チュラロンコーン王',['チュラロンコーン','ラーマ5世','チュラロンコーン大王']);
+Q('india','イギリスがインド帝国の一部として支配した、東南アジアの国はどこか。','ビルマ');
+Q('india','イギリスがマレー半島のペナン・マラッカ・シンガポールで形成した植民地を何というか。','海峡植民地');
+Q('india','オランダが東南アジアで支配した、現在のインドネシアにあたる地域を何というか。','オランダ領東インド');
+Q('india','オランダが1830年からジャワ島で始めた、輸出用作物を村落に割り当てる制度を何というか。','強制栽培制度');
+Q('india','米西戦争を経てスペインからアメリカの植民地となった国はどこか。','フィリピン');
+Q('india','大規模な農園で輸出用の作物を栽培する方式を何というか。','プランテーション');
+Q('india','一国の産業が単一の一次産品に偏る経済の傾向を何というか。','モノカルチャー経済',['モノカルチャー','モノカルチャー経済化']);
+Q('india','奴隷貿易・奴隷制度の廃止による労働力不足を補うため、東南アジアに流入した中国出身の移民を何というか。','華僑');
+Q('india','同じく労働力として東南アジアに流入した、インド出身の移民を何というか。','印僑');
+Q('india','インド大反乱が起こった年は西暦何年か。','1857',['1857年']);
+Q('india','ベンガル分割令が出された年は西暦何年か。','1905',['1905年']);
+Q('india','インド国民会議が結成された年は西暦何年か。','1885',['1885年']);
+
+/* 清 */
+Q('qing','1757年、乾隆帝がヨーロッパ諸国との貿易を限定した港はどこか。','広州');
+Q('qing','広州での貿易を独占していた、特権商人の団体を何というか。','公行');
+Q('qing','冊封国との間で行われた、「朝貢」の形をとる貿易を何というか。','朝貢貿易');
+Q('qing','1792年、乾隆帝に謁見を求めたイギリスの外交官は誰か。','マカートニー');
+Q('qing','清が謁見の際に求めた、皇帝への最敬礼の儀礼を何というか。','三跪九叩頭の礼',['三跪九叩頭']);
+Q('qing','イギリスが茶・絹・陶磁器を輸入するだけで銀が流出する貿易の状態を何というか。','片貿易');
+Q('qing','イギリス・インド・清の間で行われた、19世紀の貿易の形を何というか。','三角貿易');
+Q('qing','三角貿易で、インドから清へ密輸された品は何か。','アヘン');
+Q('qing','三角貿易で、イギリスからインドへ輸出された製品は何か。','綿織物',['綿製品','綿布']);
+Q('qing','三角貿易で、インドからイギリスへ送られた原料は何か。','綿花');
+Q('qing','1832年に広州で設立され、アヘン密輸で巨利を得たイギリスの貿易商社は何か。','ジャーディン=マセソン商会',['ジャーディンマセソン商会','ジャーディン・マセソン商会','ジャーディン＝マセソン商会']);
+Q('qing','1833年、イギリスで廃止された東インド会社の特権は何か。','対中国貿易独占権',['貿易独占権','中国貿易独占権','対清貿易独占権']);
+Q('qing','アヘン貿易で銀が大量に流出すると、銀価格はどうなったか（上昇／下落）。','上昇',['上がる','上がった','高騰'],'民衆は銀で納税するため、実質的な増税になった。');
+Q('qing','1839年、道光帝がアヘン取締りのため広州に派遣した官僚は誰か。','林則徐');
+Q('qing','1840年に始まった清とイギリスの戦争を何というか。','アヘン戦争');
+Q('qing','アヘン戦争の開戦を議会で決めたときのイギリスの外務大臣は誰か。','パーマストン');
+Q('qing','1842年に結ばれたアヘン戦争の講和条約は何か。','南京条約');
+Q('qing','南京条約でイギリスに割譲された島はどこか。','香港島',['香港']);
+Q('qing','南京条約の開港地は、広州・福州・厦門・寧波とあと一つはどこか。','上海');
+Q('qing','南京条約で廃止された、貿易を独占していた商人組合は何か。','公行');
+Q('qing','1843年、清がイギリスの領事裁判権を認めた補足条約は何か。','五港通商章程');
+Q('qing','1843年、片務的最恵国待遇・関税自主権の喪失を定めた追加条約は何か。','虎門寨追加条約');
+Q('qing','南京条約後、清がアメリカと結んだ条約は何か。','望廈条約');
+Q('qing','南京条約後、清がフランスと結んだ条約は何か。','黄埔条約');
+Q('qing','ある国に与えた最も有利な待遇を、別の国にも認めることを何というか。','最恵国待遇',['最恵国待遇']);
+Q('qing','清がイギリスに関税20%、フランスに5%をかけていた。最恵国待遇がイギリスに適用されると、イギリスの関税率は何%になるか。','5%',['5','5％','5パーセント']);
+Q('qing','洪秀全が結成した、キリスト教的な宗教結社を何というか。','拝上帝会');
+Q('qing','1851年、洪秀全が建国を宣言した国は何か。','太平天国');
+Q('qing','洪秀全が挙兵した広西省の地はどこか。','金田村');
+Q('qing','太平天国が掲げた、清朝の打倒を意味するスローガンは何か。','滅満興漢');
+Q('qing','太平天国が1853年に南京を占領して都とし、改称した名称は何か。','天京');
+Q('qing','太平天国の乱の鎮圧に、義勇軍を組織して活躍した漢人官僚を1人答えよ。','李鴻章',['曽国藩','曾国藩'],'李鴻章・曽国藩ら。のちに洋務運動を進めた。');
+Q('qing','1856年、広州で清の役人がイギリス国旗を掲げた船の水夫を逮捕した事件は何か。','アロー号事件');
+Q('qing','アロー戦争のきっかけになった、1856年に広西省で起きたフランス人に関する事件は何か。','フランス人宣教師殺害事件',['宣教師殺害事件']);
+Q('qing','1858年にアロー戦争で結ばれた、英仏露米との条約は何か。','天津条約');
+Q('qing','1860年に結ばれ、アロー戦争を終結させた条約は何か。','北京条約');
+Q('qing','天津条約で認められた、外国公使の権利は何か。','北京駐在権',['公使の北京駐在','外国公使の北京駐在権','北京への駐在']);
+Q('qing','北京条約でイギリスに割譲された地域はどこか。','九竜半島南部',['九竜半島','九龍半島南部','九龍半島']);
+Q('qing','北京条約でロシアが獲得した、ウスリー川以東の地はどこか。','沿海州');
+Q('qing','北京条約で、北京の外港として追加開港された港はどこか。','天津');
+Q('qing','北京条約で公認され、華僑・苦力が登場するきっかけとなったことは何か。','中国人の海外渡航',['海外渡航','中国人の海外渡航公認']);
+Q('qing','アロー戦争で英仏軍が破壊した北京の庭園は何か。','円明園');
+Q('qing','アヘン・アロー戦争の敗北後、漢人官僚が中心となって進めた清の近代化運動を何というか。','洋務運動');
+Q('qing','洋務運動の考え方で、中華文明を本体とし、西洋文明を手段と捉える思想は何か。','中体西用');
+Q('qing','1861〜74年の、アロー戦争後の政治・外交の安定期を何というか。','同治の中興');
+Q('qing','同治帝の実権を握っていた、同治帝の母は誰か。','西太后');
+Q('qing','アヘン戦争が始まった年は西暦何年か。','1840',['1840年']);
+Q('qing','太平天国が建国を宣言した年は西暦何年か。','1851',['1851年']);
+Q('qing','アロー戦争が始まった年は西暦何年か。','1856',['1856年']);
+
+/* 日本 */
+Q('japan','1792年、根室に来航して通商を求めたロシア使節は誰か。','ラクスマン');
+Q('japan','ラクスマンを派遣したロシア皇帝は誰か。','エカチェリーナ2世',['エカチェリーナ二世','エカチェリーナ']);
+Q('japan','ラクスマンが送還した、伊勢の商人は誰か。','大黒屋光太夫');
+Q('japan','1804年、長崎に来航して通商を求めたロシア使節は誰か。','レザノフ');
+Q('japan','1808年、イギリス軍艦が長崎に侵入した事件を何というか。','フェートン号事件');
+Q('japan','フェートン号事件で責任を取って切腹した長崎奉行は誰か。','松平康英');
+Q('japan','1811年、国後島でロシア軍艦の艦長が捕らえられた事件を何というか。','ゴローウニン事件');
+Q('japan','ゴローウニンの釈放に尽力した商人は誰か。','高田屋嘉兵衛');
+Q('japan','ロシアへの警戒を訴え、『海国兵談』『三国通覧図説』を著して処罰された人物は誰か。','林子平');
+Q('japan','1800年から蝦夷地や全国の沿岸を測量し、『大日本沿海輿地全図』をまとめた人物は誰か。','伊能忠敬');
+Q('japan','1802年、幕府が永久直轄地とした蝦夷地の地域はどこか。','東蝦夷地');
+Q('japan','1825年、清・オランダ以外の外国船を撃退するよう命じた法令を何というか。','異国船打払令',['無二念打払令','異国船打払い令']);
+Q('japan','1837年、日本人漂流民を乗せたアメリカ商船が浦賀などで砲撃された事件を何というか。','モリソン号事件');
+Q('japan','『慎機論』を著して幕府を批判した、田原藩の家老は誰か。','渡辺崋山');
+Q('japan','『戊戌夢物語』を著して幕府を批判した蘭学者は誰か。','高野長英');
+Q('japan','1839年、渡辺崋山・高野長英らが処罰された事件を何というか。','蛮社の獄');
+Q('japan','1841年から天保の改革を進めた老中は誰か。','水野忠邦');
+Q('japan','アヘン戦争での清の敗北を受け、1842年に外国船へ薪水・食料の給与を認めた法令を何というか。','天保薪水給与令',['薪水給与令']);
+Q('japan','1844年、幕府に開国を勧告したオランダ国王は誰か。','ウィレム2世',['ウィレム二世','ウィレム']);
+Q('japan','1846年、浦賀に来航して通商を求めたアメリカ人は誰か。','ビッドル');
+Q('japan','オランダから幕府へ提出され、海外情勢を伝えていた報告書を何というか。','オランダ風説書');
+Q('japan','1853年、浦賀に来航して開国を迫ったアメリカの東インド艦隊司令官は誰か。','ペリー');
+Q('japan','1853年、ペリーに続いて長崎に来航したロシア使節は誰か。','プチャーチン');
+Q('japan','ペリー来航に際し、老中首座として朝廷への報告や諸大名への意見聴取を行った人物は誰か。','阿部正弘');
+Q('japan','ペリー来航後、すぐに断らず軍備が整ってから断るべきと意見を述べた薩摩藩主は誰か。','島津斉彬');
+Q('japan','1854年、ペリーが軍艦7隻を率いて上陸した場所はどこか。','神奈川',['横浜','神奈川(横浜)']);
+Q('japan','1854年に結ばれ、日本が鎖国から開国へ転換した条約を何というか。','日米和親条約',['神奈川条約']);
+Q('japan','日米和親条約で開港されたのは、下田とどこか。','箱館',['函館']);
+Q('japan','日米和親条約で、アメリカにだけ一方的に認めた待遇を何というか。','片務的最恵国待遇',['最恵国待遇','片務的最恵国']);
+Q('japan','下田に着任し、自由貿易のための条約締結を求めたアメリカの総領事は誰か。','ハリス');
+Q('japan','1858年に結ばれ、自由貿易の開始を定めた条約を何というか。','日米修好通商条約');
+Q('japan','日米修好通商条約を調印した大老は誰か。','井伊直弼');
+Q('japan','日米修好通商条約で、天皇の勅許を得ようとして得られなかった老中首座は誰か。','堀田正睦');
+Q('japan','日米修好通商条約の調印を許さなかった天皇は誰か。','孝明天皇');
+Q('japan','日米修好通商条約で、神奈川・長崎・新潟とともに開港が決まった港はどこか。','兵庫');
+Q('japan','日米修好通商条約で日本に認められなかった、輸出入の税率を自主的に決める権利を何というか。','関税自主権');
+Q('japan','日本で罪を犯した外国人を、その国の領事が自国の法で裁く権利を何というか。','領事裁判権',['治外法権']);
+Q('japan','1858年、米・蘭・露・英・仏と結んだ同様の条約を総称して何というか。','安政の五か国条約',['安政の五カ国条約','安政五か国条約']);
+Q('japan','1865年の日本の輸出品で、約84%を占めた最大の品目は何か。','生糸');
+Q('japan','1865年の日本の輸出品で、イギリスで愛飲された嗜好品の原料は何か。','茶');
+Q('japan','1865年の日本の主な輸入品で、産業革命が進んだイギリスで大量生産されたものは何か。','綿織物',['綿製品','綿糸']);
+Q('japan','江戸の問屋を保護するため、雑穀・水油・蝋・呉服・生糸を対象に出された法令を何というか。','五品江戸廻送令',['五品江戸回送令']);
+Q('japan','日本と外国の金銀の交換比率の違いから金が流出した問題を何というか。','金銀比価問題');
+Q('japan','1860年、金の流出対策として幕府が発行した、小さく金含有量の少ない貨幣は何か。','万延小判');
+Q('japan','万延小判の発行後、物価は上がったか下がったか。','上がった',['上昇','上がる','上昇した'],'貨幣価値が下がったため。');
+Q('japan','開国後の物価上昇や生活苦から、外国人や通商への不満が結びついた運動は何か。','攘夷運動',['尊王攘夷','攘夷']);
+Q('japan','1866年、薩摩藩と長州藩が結んだ同盟を何というか。','薩長同盟');
+Q('japan','1867年、徳川慶喜が政権を朝廷に返上したことを何というか。','大政奉還');
+Q('japan','1868〜69年、新政府軍が旧幕府軍に勝利した内戦を何というか。','戊辰戦争',['戊辰']);
+Q('japan','ペリーが浦賀に来航した年は西暦何年か。','1853',['1853年']);
+Q('japan','日米和親条約が結ばれた年は西暦何年か。','1854',['1854年']);
+Q('japan','日米修好通商条約が結ばれた年は西暦何年か。','1858',['1858年']);
+
+/* ---------- 流れ（赤シート） ---------- */
+var SHEET=[
+ {id:'west',name:'西アジア',items:[
+  ['18c〜','{オスマン帝国}が衰退。領土の縮小や支配地の独立運動に直面'],
+  ['1798','{ナポレオン}のエジプト遠征'],
+  ['1805','{ムハンマド=アリー}がエジプトの実権を握り、富国強兵・殖産興業 → 1811 事実上の独立'],
+  ['1821〜29','{ギリシア独立戦争} → 独立達成'],
+  ['1838','{トルコ=イギリス通商条約}（イギリス有利の不平等条約）→ 国内の伝統産業が衰退'],
+  ['1839','{タンジマート}開始。ムスリムと非ムスリムの平等＝{オスマン主義}'],
+  ['1869','{スエズ運河}開通 → 巨額の債務。エジプトは英仏の財政管理下に'],
+  ['1875','イギリスが{スエズ運河会社}の株式を買収（首相ディズレーリ）'],
+  ['1876','{ミドハト憲法}制定（アジア初）→ {アブデュルハミト2世}が露土戦争を口実に停止'],
+  ['','{アフガーニー}が{パン=イスラーム主義}を提唱 → ムスリムの連帯を目指す'],
+  ['1881','{オラービー}の反乱 → 鎮圧され、イギリスがエジプトを保護国化'],
+  ['イラン','{カージャール朝}。1828 {トルコマンチャーイ条約}（対ロシア）。1891 {タバコ=ボイコット運動}'],
+  ['1905','{イラン立憲革命}']
+ ]},
+ {id:'india',name:'南・東南アジア',items:[
+  ['18c〜','{ムガル帝国}が衰退。{東インド会社}を通じてイギリスが進出'],
+  ['1757','{プラッシーの戦い}で英が勝利 → ベンガル地方へ。1765 徴税権（ディーワーニー）を獲得'],
+  ['〜1849','マイソール戦争・マラーター戦争・{シク戦争} → イギリスがインドのほぼ全域を支配'],
+  ['','英国産の機械製綿布が流入し、インドの{綿}の手工業が衰退'],
+  ['1857','{シパーヒー}の反乱 → {インド大反乱}。鎮圧される'],
+  ['1858','ムガル帝国滅亡。東インド会社解散 → 本国による{直接統治}'],
+  ['1877','{インド帝国}成立（初代皇帝 {ヴィクトリア女王}）'],
+  ['1885','{インド国民会議}結成'],
+  ['1905','{ベンガル分割令}（カーゾン）→ 反英運動が高まる'],
+  ['1906','カルカッタ大会：{スワデーシ}（国産品愛用）・{スワラージ}（自治）。英は{全インド=ムスリム連盟}を組織'],
+  ['東南ア','{フランス}がベトナム・カンボジア・ラオスへ → 1887 {仏領インドシナ連邦}'],
+  ['','イギリス：{ビルマ}・マレー半島（{海峡植民地}）。オランダ：{強制栽培制度}。アメリカ：{フィリピン}'],
+  ['','{タイ}は独立維持（{チュラロンコーン王}の近代化政策）'],
+  ['','{プランテーション}・{モノカルチャー経済}化。労働力不足を補うため{華僑}・{印僑}が流入']
+ ]},
+ {id:'qing',name:'中国（清）',items:[
+  ['18c後半','イギリスへの{茶}の輸出が増大 → 清は広州1港・{公行}の貿易独占'],
+  ['','片貿易で銀が流出 → インド産{アヘン}を密輸する{三角貿易}へ'],
+  ['','アヘン流入・銀流出 → 銀価格が上がり、実質的な増税に'],
+  ['1839','{林則徐}がアヘンを取り締まる'],
+  ['1840','{アヘン}戦争 → イギリスが勝利'],
+  ['1842','{南京}条約：{香港島}の割譲・5港開港・公行の廃止。米仏とも同様の条約'],
+  ['1851','{洪秀全}が挙兵し{太平天国}を建国。{滅満興漢}を掲げる。1853 南京占領'],
+  ['1856','{アロー}戦争（アロー号事件）'],
+  ['1858','{天津}条約 → 1860 {北京}条約（九竜半島南部の割譲・天津の開港など）'],
+  ['1864','太平天国を鎮圧。{李鴻章}ら漢人官僚が義勇軍を組織して活躍'],
+  ['1860頃〜','{洋務運動}を推進（{中体西用}）→ 対外戦争の敗北で限界が明らかに']
+ ]},
+ {id:'japan',name:'日本',items:[
+  ['18c末〜','ヨーロッパ諸国が来航。1792 ロシアの{ラクスマン}（根室）、1804 {レザノフ}（長崎）'],
+  ['1808','{フェートン号}事件（イギリス軍艦が長崎に侵入）→ 諸外国を警戒'],
+  ['1825','{異国船打払令}'],
+  ['1842','アヘン戦争を受け{薪水給与令}'],
+  ['1853','{ペリー}が浦賀に来航。幕府は朝廷に報告し、諸大名に意見を求める'],
+  ['1854','{日米和親条約}：下田・箱館を開港'],
+  ['1858','{日米修好通商条約}（大老 井伊直弼）：{関税自主権}の欠如・{領事裁判権}の承認'],
+  ['開国後','生糸の輸出で品不足・物価上昇。{五品江戸廻送令}、{万延小判}の発行'],
+  ['1866','{薩長同盟}'],
+  ['1867','{大政奉還} → 新政府発足'],
+  ['1868〜69','{戊辰}戦争 → 新政府軍が勝利。中央集権化へ']
+ ]}
+];
+
+/* ---------- 記述 ---------- */
+var ESSAYS=[
+ {u:'india',q:'1905年にカーゾンが出したベンガル分割令には、表向きの理由とは別に、どのような狙いがあったか。',
+  model:'民族運動の中心地だったベンガルを、イスラーム教徒が多い東とヒンドゥー教徒が多い西に分け、宗教で民衆を分断して反英運動の高まりを抑えようとした（分割統治）。',
+  kw:[['宗教で分ける','宗教|イスラーム|イスラム|ムスリム|ヒンドゥー'],['民衆を分断','分断|分割統治|分け|対立'],['反英運動を抑える','反英|民族運動|抑え|抑制|弱め']]},
+ {u:'qing',q:'アヘン貿易の拡大で清から銀が大量に流出すると、民衆の暮らしにどのような影響が出たか。理由もあわせて書け。',
+  model:'銀価格が上昇し、民衆は銀で納税していたため、実質的な増税となって生活が苦しくなった。',
+  kw:[['銀価格の上昇','上昇|高騰|銀高|高く'],['銀で納税','納税|税'],['実質的な増税','増税|負担']]},
+ {u:'qing',q:'イギリスが清との間で三角貿易を行うようになった背景を、片貿易の状況をふまえて説明せよ。',
+  model:'茶・絹・陶磁器などの需要が高い一方、清は綿製品をあまり必要としなかったため、イギリスの輸入超過となって銀が流出した。そこで、インドで生産したアヘンを清に密輸し、銀を取り戻す三角貿易を始めた。',
+  kw:[['輸入超過・赤字','輸入超過|赤字|銀が流出|銀の流出'],['綿製品が売れない','綿|需要が少'],['アヘンの密輸','アヘン'],['インド','インド']]},
+ {u:'west',q:'オスマン主義とパン=イスラーム主義の違いを説明せよ。',
+  model:'オスマン主義は、ムスリムも非ムスリムも宗教に関わらず平等な「オスマン人」として帝国内の団結をはかる考え。パン=イスラーム主義は、国や民族を超えてムスリム全体が連帯し、ヨーロッパに対抗しようとする考え。',
+  kw:[['宗教に関わらず平等','平等|非ムスリム|宗教に関わらず'],['帝国内に限る','帝国|オスマン人'],['国や民族を超える','超え|国境|国の枠'],['ムスリムの連帯','ムスリム.*(連帯|団結)|イスラーム.*(統一|連帯|団結)|団結|連帯']]},
+ {u:'japan',q:'日米修好通商条約で、日本にとって不平等だった条項を2つ答えよ。',
+  model:'①関税自主権がない（協定関税）。②外国人の犯罪を領事が自国の法で裁く領事裁判権（治外法権）を認めた。',
+  kw:[['関税自主権の欠如','関税'],['領事裁判権','領事裁判|治外法権']]},
+ {u:'japan',q:'開国後の日本で物価が上昇した理由を2つ説明せよ。',
+  model:'①生糸などの輸出が増え、国内で品不足になった。②金の流出を防ぐため万延小判を発行し、金の含有量が減って貨幣価値が下がった。',
+  kw:[['輸出の増加','輸出'],['品不足','不足'],['万延小判・改鋳','万延|小判|改鋳|含有'],['貨幣価値の低下','貨幣価値|価値が下']]},
+ {u:'japan',q:'ペリー来航に際して江戸幕府が見せた前例のない対応を2つ答え、その後の影響も述べよ。',
+  model:'①朝廷にペリー来航を報告した。②諸大名や幕臣に意見を求めた。その後、朝廷や諸大名が幕府に対する発言力を強めるきっかけとなった。',
+  kw:[['朝廷に報告','朝廷'],['諸大名・幕臣に意見','諸大名|大名|幕臣|意見'],['発言力が強まる','発言力|発言']]},
+ {u:'india',q:'東南アジアの植民地で見られたモノカルチャー経済とは何か。',
+  model:'国の産業が、輸出向けの特定の一次産品（サトウキビ・コーヒー・ゴムなど）の生産に偏った経済。大規模なプランテーションで栽培された。',
+  kw:[['特定・単一の産物','特定|単一|一つ|1つ|偏'],['輸出向け','輸出'],['一次産品・農産物','一次産品|農産物|作物|サトウキビ|コーヒー|ゴム'],['プランテーション','プランテーション']]},
+ {u:'japan',q:'なぜロシアは、他の欧米諸国に先駆けて日本に接近したのか。',
+  model:'ロシアはシベリアから東方へ領土を拡大しており、船の寄港地の確保や通商の要求をねらって日本に接近した。',
+  kw:[['東方へ領土拡大','シベリア|東|領土'],['寄港地の確保','寄港'],['通商の要求','通商|貿易']]},
+ {u:'qing',q:'欧米諸国と通商条約を結んだオスマン帝国・清・日本などに共通して見られた、経済面の傾向を説明せよ。',
+  model:'安価な欧米の工業製品（綿製品など）が流入して国内の手工業・伝統産業が衰え、物価の上昇や債務の増加など経済が混乱し、従属が進んだ。',
+  kw:[['欧米製品の流入','欧米|イギリス|輸入|流入'],['手工業・伝統産業','手工業|伝統産業|国内産業|綿織物業'],['衰退','衰'],['物価上昇・混乱','物価|混乱|外債|債務']]},
+ {u:'west',q:'ロシアとイギリスが、イランやアフガニスタンなど中央アジアをめぐって対立した理由を、それぞれの立場から説明せよ。',
+  model:'ロシアは陸路を通じた南下政策を進めるため、中央アジアに進出しようとした。イギリスはインドを確保し、ロシアの南下を警戒して、イランやアフガニスタンを影響下に置こうとした。',
+  kw:[['ロシアの南下政策','南下'],['インドの確保','インド'],['ロシアへの警戒','警戒|防']]},
+ {u:'india',q:'1857年のインド大反乱が起こった背景を説明せよ。',
+  model:'東インド会社に雇われたシパーヒーが、新式銃の薬包に牛と豚の脂が塗られているという噂に反発したのが発端。背景に、藩王国の取りつぶしで支配地を失った旧藩王、土地を失った地主・農民、英国製品の流入で職を失った手工業者の不満があった。',
+  kw:[['シパーヒー','シパーヒー|傭兵'],['牛・豚の脂（宗教）','牛|豚|薬包|脂'],['旧藩王・地主・農民','藩王|地主|農民'],['手工業者の不満','手工業|職を失']]},
+ {u:'qing',q:'南京条約の後も、アロー戦争が起こった理由を説明せよ。',
+  model:'南京条約後もイギリスの対清貿易は大きく改善せず、自由貿易体制の確立（開港地の増加など）をねらっていた。アロー号事件などを口実に開戦した。',
+  kw:[['貿易が改善しない','改善|伸びな|拡大しな'],['自由貿易・開港','自由貿易|開港'],['アロー号事件','アロー号|国旗']]},
+ {u:'qing',q:'太平天国の乱が起こった背景を、アヘン戦争との関係から説明せよ。',
+  model:'アヘン戦争の戦費や賠償金をまかなうために増税され、民衆の生活苦と清朝への不満が拡大した。洪秀全が「滅満興漢」を掲げ、支持を広げた。',
+  kw:[['戦費・賠償金','戦費|賠償金'],['増税','増税'],['生活苦・不満','生活苦|不満|苦しく']]},
+ {u:'qing',q:'洋務運動の内容・考え方・結果を説明せよ。',
+  model:'アヘン・アロー戦争の敗北で近代化の必要を痛感した漢人官僚（曽国藩・李鴻章ら）が、西洋の近代技術を導入して富国強兵を目指した。「中体西用」を掲げたが、対外戦争（日清戦争）に敗れて限界が明らかになった。',
+  kw:[['漢人官僚','漢人|李鴻章|曽国藩|曾国藩'],['技術導入・富国強兵','技術|富国強兵'],['中体西用','中体西用'],['戦争に敗北','敗北|敗れ|日清']]},
+ {u:'india',q:'東南アジアに華僑・印僑が流入した背景を説明せよ。',
+  model:'世界各地で奴隷貿易・奴隷制度が廃止されたため、プランテーションや鉱山での労働力不足を補う必要があった。',
+  kw:[['奴隷貿易・制度の廃止','奴隷'],['労働力不足','労働力|人手'],['プランテーション・鉱山','プランテーション|鉱山']]},
+ {u:'qing',q:'最恵国待遇とは何か。関税を例にして説明せよ。',
+  model:'ある国に与えた最も有利な待遇を、別の国にも認めること。たとえば清がA国に5%、B国に20%の関税をかけていた場合、B国にも5%が適用される。',
+  kw:[['最も有利な待遇','有利'],['別の国にも認める','別の国|他の国|ほかの国'],['関税率の例','関税|%|％']]}
+];
+
+/* ---------- 年代 ---------- */
+var YSETS=[
+ {id:'west',name:'西アジア',ev:[[1798,'ナポレオンのエジプト遠征'],[1805,'ムハンマド=アリーがエジプトの実権を握る'],[1821,'ギリシア独立戦争が始まる'],[1839,'タンジマート開始'],[1869,'スエズ運河開通'],[1876,'ミドハト憲法制定'],[1881,'オラービーの反乱'],[1891,'タバコ=ボイコット運動'],[1905,'イラン立憲革命']]},
+ {id:'india',name:'インド・東南アジア',ev:[[1757,'プラッシーの戦い'],[1765,'ベンガル地方の徴税権を獲得'],[1857,'インド大反乱'],[1858,'ムガル帝国滅亡・東インド会社解散'],[1877,'インド帝国成立'],[1885,'インド国民会議結成'],[1887,'フランス領インドシナ連邦成立'],[1905,'ベンガル分割令'],[1906,'全インド=ムスリム連盟結成']]},
+ {id:'qing',name:'清',ev:[[1757,'ヨーロッパ貿易を広州1港に限定'],[1792,'マカートニーが乾隆帝に謁見'],[1839,'林則徐がアヘンを取り締まる'],[1840,'アヘン戦争が始まる'],[1842,'南京条約'],[1851,'太平天国の建国'],[1856,'アロー戦争が始まる'],[1858,'天津条約'],[1860,'北京条約'],[1864,'太平天国の鎮圧']]},
+ {id:'japan',name:'日本',ev:[[1792,'ラクスマンが根室に来航'],[1804,'レザノフが長崎に来航'],[1808,'フェートン号事件'],[1825,'異国船打払令'],[1837,'モリソン号事件'],[1842,'天保薪水給与令'],[1853,'ペリー来航'],[1854,'日米和親条約'],[1858,'日米修好通商条約'],[1860,'万延小判の発行'],[1866,'薩長同盟'],[1867,'大政奉還'],[1868,'戊辰戦争が始まる']]},
+ {id:'all',name:'総合（地域をまたぐ）',ev:[[1798,'ナポレオンのエジプト遠征'],[1840,'アヘン戦争が始まる'],[1853,'ペリー来航'],[1857,'インド大反乱'],[1858,'日米修好通商条約'],[1869,'スエズ運河開通'],[1876,'ミドハト憲法制定'],[1885,'インド国民会議結成'],[1905,'ベンガル分割令']]}
+];
+
+/* ---------- 状態 ---------- */
+var prefs=store.get('kk-prefs',null)||{units:['west','india','qing','japan'],mode:'type',count:10,pick:'weak'};
+var stats=store.get('kk-stats',{});
+var yst=store.get('kk-years',{done:0,perfect:0});
+var egrades=store.get('kk-egrades',{});
+var drafts=store.get('kk-drafts',{});
+var S={tab:'drill',drill:null,region:'west',years:null,yset:'west',reset:false};
+
+function savePrefs(){store.set('kk-prefs',prefs)}
+function rec(id,ok){var s=stats[id]||{c:0,w:0,last:''};if(ok){s.c++;s.last='c'}else{s.w++;s.last='w'}stats[id]=s;store.set('kk-stats',stats)}
+function unitItems(units){return QS.filter(function(q){return units.indexOf(q.u)>=0})}
+function counts(units){
+  var it=unitItems(units),n=it.length,seen=0,weak=0,mast=0;
+  it.forEach(function(q){var s=stats[q.id];if(s){seen++;if(s.last==='w')weak++;else mast++}});
+  return {n:n,seen:seen,weak:weak,mast:mast,fresh:n-seen};
+}
+
+/* ---------- タブ ---------- */
+function showTab(t,noHash){
+  S.tab=t;
+  $$('nav.tabs button').forEach(function(b){var on=b.dataset.tab===t;b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1});
+  $$('.panel').forEach(function(p){p.hidden=(p.id!=='p-'+t)});
+  if(t!=='board')bdStop();
+  if(t==='board')renderBoard();
+  if(t==='drill')renderDrill();
+  if(t==='sheet')renderSheet();
+  if(t==='essay')renderEssay();
+  if(t==='years')renderYears();
+  if(t==='log')renderLog();
+  if(!noHash){try{history.replaceState(null,'','#'+t)}catch(e){}}
+  window.scrollTo(0,0);
+}
+$$('nav.tabs button').forEach(function(b){b.addEventListener('click',function(){showTab(b.dataset.tab)})});
+
+/* ---------- ボード（ホワイトボード講義） ---------- */
+var BOARD=[
+ {t:'大テーマ',h:'西洋の衝撃',lines:['19世紀、<b>欧米</b>が産業革命の力でアジアへ進出','アジア諸国は<i>どう動いたか</i>？','①西アジア　②インド・東南アジア　③中国　④日本'],
+  say:'大テーマは、西洋の衝撃に対して、各国がどう動いたか、です。西アジア、インド・東南アジア、中国、日本の順に、流れをつかみましょう。'},
+ {t:'① 西アジア',h:'オスマン帝国の改革',lines:['<b>タンジマート</b>＝恩恵改革（西欧化で近代化）','憲法を作り、国をまとめようとする','<i>オスマン主義</i>：宗教・民族をこえて同じ「国民」に'],
+  say:'西アジアでは、オスマン帝国がタンジマート、つまり恩恵改革で西欧化を進めました。宗教や民族をこえて国民をまとめる、オスマン主義がキーワードです。'},
+ {t:'② インド',h:'植民地化と反英運動',lines:['東インド会社 → <b>インド大反乱</b>（1857〜59）','ムガル帝国が滅び、英国が直接統治へ','のち、自治・独立を求める運動（<i>スワラージ</i>など）'],
+  say:'インドでは、1857年にインド大反乱が起こります。その後ムガル帝国は滅び、イギリスの直接統治になりました。やがて、自治や独立を求める反英運動が広がります。'},
+ {t:'③ 清',h:'アヘン戦争と不平等条約',lines:['アヘン密輸で銀が流出 → <b>アヘン戦争</b>（1840〜42）','<i>南京条約</i>：香港の割譲・開港など','太平天国の乱など、国内も動揺'],
+  say:'中国では、アヘンの密輸で銀が流出し、アヘン戦争が起こります。清は負けて、南京条約で香港を譲り、港を開きました。国内でも太平天国の乱などで揺らぎます。'},
+ {t:'④ 日本',h:'開国と不平等条約',lines:['1853年　<b>ペリー</b>が浦賀に来航','1854年　<b>日米和親条約</b>＝開国（下田・箱館）','1858年　<b>日米修好通商条約</b>＝不平等条約','<i>領事裁判権を認め、関税自主権がない</i>'],
+  say:'日本では、1853年にペリーが来航し、1854年に日米和親条約で開国します。1858年の日米修好通商条約は、領事裁判権を認め、関税自主権がない不平等条約でした。'},
+ {t:'まとめ',h:'テスト直前チェック',lines:['<b>西アジア</b>：タンジマート・オスマン主義','<b>インド</b>：大反乱 → 直接統治 → 反英運動','<b>中国</b>：アヘン戦争 → 南京条約','<b>日本</b>：ペリー → 和親条約 → 修好通商条約'],
+  say:'最後に、テスト直前チェックです。タンジマート、インド大反乱、アヘン戦争と南京条約、そしてペリーから修好通商条約まで。ここまで言えたら、ドリルで確認しましょう。'}
+];
+var BD={i:0,playing:false,speed:1,mute:false,tm:null,shown:0,chars:0,speech:('speechSynthesis' in window)};
+function bdStop(){
+  BD.playing=false;if(BD.tm){clearTimeout(BD.tm);BD.tm=null}
+  try{if(BD.speech)window.speechSynthesis.cancel()}catch(e){}
+  var b=$('#bdPlay');if(b)b.textContent='▶ 再生';
+}
+function bdScene(i,autoplay){
+  bdStop();BD.i=Math.max(0,Math.min(BOARD.length-1,i));BD.shown=0;BD.chars=0;
+  var s=BOARD[BD.i];
+  $('#bdStage').innerHTML='<div class="bd-title">'+esc(s.t)+'：<mark>'+esc(s.h)+'</mark></div>'+s.lines.map(function(l){return '<div class="bd-line">'+l+'</div>'}).join('')
+    +(s.f&&s.f.length>1?'<div class="bd-line bd-flow">'+s.f.map(function(x){return '<span>'+esc(x)+'</span>'}).join('<em>→</em>')+'</div>':'');
+  $('#bdCap').innerHTML='<span class="dim">'+esc(s.say)+'</span>';
+  $('#bdBar').style.width=(BD.i/BOARD.length*100)+'%';
+  $$('#bdDots button').forEach(function(b,k){b.setAttribute('aria-current',k===BD.i?'true':'false')});
+  if(autoplay)bdPlay();
+}
+function bdTick(){
+  if(!BD.playing)return;
+  var s=BOARD[BD.i],n=s.say.length,per=Math.max(1,Math.round(2*BD.speed));
+  BD.chars=Math.min(n,BD.chars+per);
+  $('#bdCap').innerHTML=esc(s.say.slice(0,BD.chars))+'<span class="dim">'+esc(s.say.slice(BD.chars))+'</span>';
+  var want=Math.ceil(BD.chars/n*(s.lines.length+((s.f&&s.f.length>1)?1:0))),ls=$$('#bdStage .bd-line');
+  while(BD.shown<want&&BD.shown<ls.length){ls[BD.shown].classList.add('on');BD.shown++}
+  if(BD.chars>=n){
+    $('#bdBar').style.width=((BD.i+1)/BOARD.length*100)+'%';
+    if(BD.speech&&!BD.mute&&BD.speaking){BD.tm=setTimeout(bdTick,200);return}
+    BD.tm=setTimeout(function(){if(!BD.playing)return;if(BD.i<BOARD.length-1)bdScene(BD.i+1,true);else{bdStop();$('#bdCap').innerHTML='おつかれさま！　ドリルで確認テストへ。'}},900);
+    return;
+  }
+  BD.tm=setTimeout(bdTick,110);
+}
+function bdPlay(){
+  if(BD.playing)return;
+  if(BD.chars>=BOARD[BD.i].say.length)bdScene(BD.i,false);
+  BD.playing=true;$('#bdPlay').textContent='❚❚ 一時停止';
+  if(BD.speech&&!BD.mute&&BD.chars===0){
+    try{
+      var u=new SpeechSynthesisUtterance(BOARD[BD.i].say);u.lang='ja-JP';u.rate=BD.speed*tutor().rate;u.pitch=tutor().pitch;
+      BD.speaking=true;u.onend=u.onerror=function(){BD.speaking=false};
+      window.speechSynthesis.cancel();window.speechSynthesis.speak(u);
+    }catch(e){BD.speaking=false}
+  }
+  bdTick();
+}
+BOARD[0].f=['西洋の衝撃','西アジア','インド','中国','日本'];BOARD[1].f=['タンジマート','近代化','オスマン主義'];BOARD[2].f=['大反乱','直接統治','反英運動'];BOARD[3].f=['アヘン戦争','南京条約','開港・割譲'];BOARD[4].f=['ペリー来航','和親条約','修好通商条約'];
+var TUTORS=[
+ {id:'theo',n:'セオ',d:'テンポよく元気',tone:'元気でテンポが良く、ほめ上手な先生',pitch:1.1,rate:1.05},
+ {id:'nora',n:'ノラ',d:'穏やかで正確',tone:'穏やかで落ち着いた、言葉づかいが正確な先生',pitch:1.0,rate:0.95},
+ {id:'lulu',n:'ルル',d:'どんな話もゴシップ風',tone:'どんな話題も「ここだけの話」風に面白く語る、親しみやすい先生',pitch:1.3,rate:1.1},
+ {id:'rocco',n:'ロッコ',d:'宿題を実況',tone:'スポーツ実況のように要点をテンポよく実況する先生',pitch:0.85,rate:1.1}
+];
+var TUTOR=store.get('kk-tutor','nora');
+function tutor(){return TUTORS.filter(function(t){return t.id===TUTOR})[0]||TUTORS[1]}
+async function bdAsk(){
+  var q=$('#bdQ').value.trim(),out=$('#bdAns');if(!q)return;
+  bdStop();out.textContent='考え中…';
+  try{
+    var sample=await claude.use('sample');
+    if(!sample){out.textContent='この環境ではAI機能を使えません（Claudeアプリ内で開いてください）。';return}
+    var cur=BOARD[BD.i],ctx=BOARD.map(function(s,k){return (k+1)+'. '+s.t+'：'+s.h+'／'+s.say}).join('\n');
+    var r=await sample('あなたは'+tutor().tone+'です。生徒が講義の途中で質問しました。講義の内容を根拠に、高校生にもわかる日本語で3〜6文で答えてください。講義にない内容は「講義の範囲外ですが」と断ってから短く補足してください。\n\n【講義の全体】\n'+ctx+'\n\n【いま見ている場面】'+cur.t+'：'+cur.h+'\n\n【質問】'+q,{cache:false,onText:function(x){out.textContent=x.text}});
+    out.textContent=r.text;
+  }catch(e){out.textContent='うまくいきませんでした：'+((e&&e.message)||'不明なエラー')}
+}
+var BD_DEFAULT=BOARD,BD_CHECK=[],BD_NAME='第4章 開国';
+(function(){var sv=store.get('kk-board',null);if(sv&&sv.scenes&&sv.scenes.length){BOARD=sv.scenes;BD_CHECK=sv.check||[];BD_NAME=sv.name||'自作の講義'}})();
+function fmt(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/==(.+?)==/g,'<i>$1</i>')}
+function loadScript(src){return new Promise(function(ok,ng){if(window.pdfjsLib)return ok();var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=function(){ng(new Error('PDF読み込み用ライブラリを取得できませんでした'))};document.head.appendChild(s)})}
+async function bdRead(f){
+  var out={text:'',images:[]};
+  if(/^image\//.test(f.type)){out.images.push(f);return out}
+  if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    var pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,t='';
+    for(var p=1;p<=Math.min(pdf.numPages,30);p++){var pg=await pdf.getPage(p),c=await pg.getTextContent();t+=c.items.map(function(x){return x.str}).join(' ')+'\n'}
+    if(t.replace(/\s/g,'').length>80){out.text=t;return out}
+    for(var q=1;q<=Math.min(pdf.numPages,5);q++){
+      var pg2=await pdf.getPage(q),vp=pg2.getViewport({scale:1.4}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;
+      await pg2.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+      out.images.push(await new Promise(function(r){cv.toBlob(r,'image/jpeg',.8)}));
+    }
+    return out;
+  }
+  if(/^text\//.test(f.type)||/\.(txt|md|csv|json|tsv)$/i.test(f.name)){out.text=await f.text();return out}
+  throw new Error('この形式は読めません（PDF・画像・テキストに対応）');
+}
+async function bdGenerate(){
+  var st=$('#bdGenSt'),btn=$('#bdGenGo'),files=$('#bdFile').files,paste=$('#bdPaste').value.trim();
+  if(!files.length&&!paste){st.textContent='ファイルを選ぶか、テキストを貼ってください。';return}
+  btn.disabled=true;st.textContent='資料を読み込み中…';
+  try{
+    var sample=await claude.use('sample');
+    if(!sample){st.textContent='この環境ではAI機能を使えません（Claudeアプリ内で開いてください）。';btn.disabled=false;return}
+    var text=paste,imgs=[],names=[];
+    for(var i=0;i<files.length;i++){var r=await bdRead(files[i]);names.push(files[i].name);text+='\n'+r.text;imgs=imgs.concat(r.images)}
+    imgs=imgs.slice(0,8);text=text.slice(0,30000);
+    var opts={modelTier:'default'};
+    if(imgs.length){var lim=await sample.limits();if(!lim||!lim.images){st.textContent='この環境では画像を読み取れません。テキストかPDF（文字入り）を使ってください。';btn.disabled=false;return}opts.images=imgs}
+    st.textContent='AIが資料を分析して講義を作成中…（十数秒〜1分）';
+    var prompt='あなたは高校生向けの、'+tutor().tone+'です。語り(say)はその先生らしい口調にしてください。次の学習資料（テキストまたは添付画像）を分析し、ホワイトボード講義を作ってください。資料に書かれた内容だけを根拠にし、資料にない事実は足さないこと。\n'
+     +'出力はJSONのみ（説明やコードフェンス不要）：{"name":"資料の短いタイトル","scenes":[{"t":"短い見出し(10字以内)","h":"その場面の主題(20字以内)","lines":["板書1行目","板書2行目","板書3行目"],"say":"先生の語り(話し言葉、70〜130字)","flow":["図解の手順や因果を表す短いラベル(各12字以内、3〜5個。流れが無ければ省略)"]}],"check":[{"q":"確認問題","a":"答え"}]}\n'
+     +'条件：scenesは4〜7個。linesは各2〜4行で短く、重要語は**太字**、要点は==強調==で囲む。最後の場面は「まとめ」。checkは4〜6問の一問一答。日本語で。\n\n【資料】\n'+(text||'（添付画像を参照）');
+    var res=await sample.json(prompt,opts);
+    if(!res||!res.scenes||!res.scenes.length)throw new Error('講義を作れませんでした。もう一度試してください。');
+    var scenes=res.scenes.slice(0,8).map(function(s){return {t:String(s.t||'').slice(0,20),h:String(s.h||'').slice(0,40),lines:(s.lines||[]).slice(0,5).map(function(l){return fmt(String(l))}),say:String(s.say||''),f:(Array.isArray(s.flow)?s.flow:[]).slice(0,5).map(function(x){return String(x).slice(0,16)})}}).filter(function(s){return s.say});
+    var check=(res.check||[]).slice(0,8).map(function(c){return {q:String(c.q||''),a:String(c.a||'')}});
+    var nm=String(res.name||names[0]||'自作の講義').slice(0,30);
+    store.set('kk-board',{name:nm,scenes:scenes,check:check});
+    BOARD=scenes;BD_CHECK=check;BD_NAME=nm;BD.i=0;renderBoard();
+  }catch(e){
+    st.textContent='うまくいきませんでした：'+((e&&e.message)||e&&e.code||'不明なエラー');btn.disabled=false;
+  }
+}
+function renderBoard(){
+  var el=$('#p-board');
+  el.innerHTML='<div class="bd-gen"><div class="bd-gt">📎 自分の資料から講義をつくる<small>現在：'+esc(BD_NAME)+'</small></div>'
+   +'<div class="bd-tut" id="bdTut">'+TUTORS.map(function(t){return '<button data-t="'+t.id+'" aria-pressed="'+(t.id===TUTOR)+'"><b>'+t.n+'</b><span>'+t.d+'</span></button>'}).join('')+'</div>'
+   +'<input type="file" id="bdFile" multiple accept=".pdf,image/*,.txt,.md,.csv,text/plain">'
+   +'<textarea id="bdPaste" rows="2" placeholder="またはここにノートの文章を貼り付け"></textarea>'
+   +'<div class="bd-ctl"><button class="main" id="bdGenGo">AIで講義を作る</button>'+(BOARD!==BD_DEFAULT?'<button id="bdReset">最初の講義に戻す</button>':'')+'</div>'
+   +'<div class="bd-st" id="bdGenSt" role="status"></div></div>'
+   +'<div class="bd-stage" id="bdStage" aria-live="polite"></div>'
+   +'<div class="bd-cap" id="bdCap"></div>'
+   +'<div class="bd-bar"><div id="bdBar"></div></div>'
+   +'<div class="bd-ctl"><button class="main" id="bdPlay">▶ 再生</button>'
+   +'<button id="bdPrev" aria-label="前へ">◀</button><button id="bdNext" aria-label="次へ">▶|</button>'
+   +['1','1.5','2'].map(function(v){return '<button data-sp="'+v+'" aria-pressed="'+(BD.speed==v)+'">'+v+'x</button>'}).join('')
+   +(BD.speech?'<button id="bdMute" aria-pressed="'+BD.mute+'">'+(BD.mute?'🔇':'🔊')+'</button>':'')+'</div>'
+   +'<div class="bd-dots" id="bdDots">'+BOARD.map(function(s,k){return '<button data-k="'+k+'">'+esc(s.t)+'</button>'}).join('')+'</div>';
+  $('#bdGenGo').onclick=bdGenerate;
+  $$('#bdTut button').forEach(function(b){b.onclick=function(){TUTOR=b.dataset.t;store.set('kk-tutor',TUTOR);$$('#bdTut button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')})}});
+  var qa=document.createElement('div');qa.className='bd-qa';
+  qa.innerHTML='<h3>💬 わからないことを質問</h3><div class="bd-ctl"><input id="bdQ" type="text" placeholder="例：タンジマートって何？"><button class="main" id="bdAsk">聞く</button></div><div class="bd-ans" id="bdAns" aria-live="polite"></div>';
+  el.appendChild(qa);$('#bdAsk').onclick=bdAsk;$('#bdQ').onkeydown=function(e){if(e.key==='Enter')bdAsk()};
+  var rs=$('#bdReset');if(rs)rs.onclick=function(){BOARD=BD_DEFAULT;BD_CHECK=[];BD_NAME='第4章 開国';store.set('kk-board',null);BD.i=0;renderBoard()};
+  if(BD_CHECK.length){var ck=document.createElement('div');ck.className='bd-chk';ck.innerHTML='<h3>確認問題</h3>'+BD_CHECK.map(function(c){return '<details><summary>'+esc(c.q)+'</summary><p>'+esc(c.a)+'</p></details>'}).join('');el.appendChild(ck)}
+  $('#bdPlay').onclick=function(){BD.playing?bdStop():bdPlay()};
+  $('#bdPrev').onclick=function(){bdScene(BD.i-1,BD.playing)};
+  $('#bdNext').onclick=function(){bdScene(BD.i+1,BD.playing)};
+  $$('[data-sp]',el).forEach(function(b){b.onclick=function(){BD.speed=parseFloat(b.dataset.sp);$$('[data-sp]',el).forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});if(BD.playing){var k=BD.i;bdScene(k,true)}}});
+  var m=$('#bdMute');if(m)m.onclick=function(){BD.mute=!BD.mute;m.setAttribute('aria-pressed',BD.mute);m.textContent=BD.mute?'🔇':'🔊';try{window.speechSynthesis.cancel()}catch(e){}BD.speaking=false};
+  $$('#bdDots button').forEach(function(b){b.onclick=function(){bdScene(+b.dataset.k,BD.playing)}});
+  bdScene(BD.i,false);
+}
+
+/* ---------- ドリル ---------- */
+function renderDrill(){
+  var el=$('#p-drill');
+  if(S.drill&&S.drill.done)return renderSummary(el);
+  if(S.drill)return renderQuestion(el);
+  var c=counts(prefs.units);
+  var unitChips=UNITS.map(function(u){
+    var n=unitItems([u.id]).length,on=prefs.units.indexOf(u.id)>=0;
+    return '<button class="chip" data-unit="'+u.id+'" aria-pressed="'+on+'">'+esc(u.name)+'<small>'+n+'問</small></button>';
+  }).join('');
+  function seg(name,opts,cur){return opts.map(function(o){return '<button class="chip" role="radio" data-'+name+'="'+o[0]+'" aria-checked="'+(String(cur)===String(o[0]))+'">'+o[1]+'</button>'}).join('')}
+  el.innerHTML=
+   '<div class="card"><h2>一問一答ドリル</h2>'+
+   '<p class="muted" style="margin:0">教科書の穴埋めとプリントの用語から作った '+QS.length+' 問。範囲を選んで始めましょう。</p>'+
+   '<div class="field"><b>範囲</b><div class="row">'+unitChips+'</div></div>'+
+   '<div class="field"><b>答え方</b><div class="row" role="radiogroup">'+seg('mode',[['type','書いて答える'],['flip','思い出して自己採点']],prefs.mode)+'</div></div>'+
+   '<div class="field"><b>問題数</b><div class="row" role="radiogroup">'+seg('count',[[10,'10問'],[20,'20問'],[999,'全部']],prefs.count)+'</div></div>'+
+   '<div class="field"><b>出題</b><div class="row" role="radiogroup">'+seg('pick',[['weak','苦手・未挑戦を優先'],['random','ランダム'],['onlyweak','苦手だけ']],prefs.pick)+'</div></div>'+
+   '<div class="actions"><button class="btn red" id="go"'+(prefs.units.length?'':' disabled')+'>はじめる</button></div>'+
+   '<div class="stats-line"><span>範囲内 <b>'+c.n+'</b>問</span><span>未挑戦 <b>'+c.fresh+'</b></span><span>苦手 <b>'+c.weak+'</b></span><span>覚えた <b>'+c.mast+'</b></span></div></div>';
+  $$('[data-unit]',el).forEach(function(b){b.onclick=function(){
+    var i=prefs.units.indexOf(b.dataset.unit);if(i>=0)prefs.units.splice(i,1);else prefs.units.push(b.dataset.unit);savePrefs();renderDrill()}});
+  $$('[data-mode]',el).forEach(function(b){b.onclick=function(){prefs.mode=b.dataset.mode;savePrefs();renderDrill()}});
+  $$('[data-count]',el).forEach(function(b){b.onclick=function(){prefs.count=+b.dataset.count;savePrefs();renderDrill()}});
+  $$('[data-pick]',el).forEach(function(b){b.onclick=function(){prefs.pick=b.dataset.pick;savePrefs();renderDrill()}});
+  $('#go',el).onclick=startDrill;
+}
+function startDrill(){
+  var pool=unitItems(prefs.units);
+  if(prefs.pick==='onlyweak'){pool=pool.filter(function(q){return stats[q.id]&&stats[q.id].last==='w'})}
+  if(!pool.length){S.drill=null;var el=$('#p-drill');el.insertAdjacentHTML('afterbegin','<div class="empty" id="emptyMsg">この範囲に苦手な問題はまだありません。別の出題方法を選んでください。</div>');return}
+  var list;
+  if(prefs.pick==='weak'){
+    list=pool.map(function(q){var s=stats[q.id];var w=!s?2:(s.last==='w'?3:1);return {q:q,k:w+Math.random()*1.6}}).sort(function(a,b){return b.k-a.k}).map(function(x){return x.q});
+  }else list=shuffle(pool);
+  list=shuffle(list.slice(0,Math.min(prefs.count,list.length)));
+  S.drill={queue:list,i:0,res:[],phase:'q',lastOk:null,done:false};
+  renderDrill();
+}
+function renderQuestion(el){
+  var d=S.drill,q=d.queue[d.i],n=d.queue.length;
+  var head='<div class="card"><div class="qmeta"><span class="tag">'+esc(UNAME[q.u])+'</span><span>'+(d.i+1)+' / '+n+'</span></div><div class="bar"><i style="width:'+Math.round(d.i/n*100)+'%"></i></div><p class="q">'+esc(q.q)+'</p>';
+  var body='';
+  if(d.phase==='q'){
+    if(prefs.mode==='type'){
+      body='<form class="ansform" id="af" autocomplete="off"><input id="ain" type="text" inputmode="text" lang="ja" placeholder="答えを入力（ひらがなでも可）" aria-label="答え"><button class="btn" type="submit">答える</button><button class="btn ghost" type="button" id="dk">わからない</button></form>';
+    }else{
+      body='<div class="actions" style="margin-top:0"><button class="btn" id="show">答えを見る</button></div>';
+    }
+  }else{
+    var ok=d.lastOk;
+    var mark=ok===true?'<svg class="maru" viewBox="0 0 68 68" aria-hidden="true"><path d="M34 6C17 5 5 18 6 35c1 17 14 27 29 26 17-1 27-14 26-29C60 17 48 7 33 8"/></svg>':
+      ok===false?'<svg class="batsu" viewBox="0 0 68 68" aria-hidden="true"><path d="M14 14L54 54M54 14L14 54"/></svg>':'';
+    body='<div class="verdict" aria-live="polite">'+mark+'<div><div class="correct">'+esc(q.a)+'</div>'+(q.note?'<div class="note">'+esc(q.note)+'</div>':'')+(d.typed?'<div class="note">あなたの答え：'+esc(d.typed)+'</div>':'')+'</div></div>';
+    if(prefs.mode==='flip'&&ok===null){
+      body+='<div class="actions"><button class="btn red" id="yes">○ 覚えた</button><button class="btn ghost" id="no">× まだ</button></div>';
+    }else{
+      body+='<div class="actions"><button class="btn" id="next">'+(d.i+1>=n?'結果を見る':'次へ')+'</button>'+(ok===false&&prefs.mode==='type'?'<button class="btn ghost" id="force">正解にする</button>':'')+'</div>';
+    }
+  }
+  el.innerHTML=head+body+'<div class="actions"><button class="btn ghost" id="quit" style="min-height:40px;padding:6px 14px;font-size:14px">やめる</button></div></div>';
+  var inp=$('#ain',el);if(inp)setTimeout(function(){try{inp.focus({preventScroll:true})}catch(e){}},30);
+  var af=$('#af',el);
+  if(af)af.onsubmit=function(ev){ev.preventDefault();var v=inp.value.trim();if(!v)return;judge(v)};
+  var dk=$('#dk',el);if(dk)dk.onclick=function(){d.typed='';d.phase='a';d.lastOk=false;rec(q.id,false);d.res.push({q:q,ok:false});renderDrill()};
+  var sh=$('#show',el);if(sh)sh.onclick=function(){d.phase='a';d.lastOk=null;d.typed='';renderDrill()};
+  var yes=$('#yes',el);if(yes)yes.onclick=function(){rec(q.id,true);d.res.push({q:q,ok:true});advance()};
+  var no=$('#no',el);if(no)no.onclick=function(){rec(q.id,false);d.res.push({q:q,ok:false});advance()};
+  var nx=$('#next',el);if(nx){nx.onclick=advance;try{nx.focus({preventScroll:true})}catch(e){}}
+  var fc=$('#force',el);if(fc)fc.onclick=function(){
+    var last=d.res[d.res.length-1];if(last&&last.q===q){last.ok=true}
+    var s=stats[q.id];if(s){s.w=Math.max(0,s.w-1);s.c++;s.last='c';store.set('kk-stats',stats)}
+    d.lastOk=true;renderDrill()};
+  $('#quit',el).onclick=function(){S.drill=null;renderDrill()};
+}
+function norm(s){
+  s=String(s).normalize('NFKC').toLowerCase();
+  s=s.replace(/[ぁ-ゖ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)+0x60)});
+  return s.replace(/[\s=・･·ー\-,.、。()「」『』\[\]]/g,'');
+}
+function judge(v){
+  var d=S.drill,q=d.queue[d.i];
+  var ok=[q.a].concat(q.alts).some(function(a){return norm(a)===norm(v)});
+  rec(q.id,ok);d.res.push({q:q,ok:ok});d.typed=v;d.phase='a';d.lastOk=ok;renderDrill();
+}
+function advance(){
+  var d=S.drill;d.i++;d.phase='q';d.lastOk=null;d.typed='';
+  if(d.i>=d.queue.length)d.done=true;
+  renderDrill();window.scrollTo(0,0);
+}
+function renderSummary(el){
+  var d=S.drill,ok=d.res.filter(function(r){return r.ok}).length,n=d.res.length;
+  var miss=d.res.filter(function(r){return !r.ok});
+  var html='<div class="card"><h2>結果</h2><div class="score">'+ok+' / '+n+'</div><p class="muted" style="margin:4px 0 0">'+(ok===n?'全問正解です。次は記述か年代で仕上げましょう。':'間違えた問題は「苦手」に入りました。もう一度やると定着します。')+'</p>';
+  if(miss.length){html+='<ul class="misslist">'+miss.map(function(r){return '<li>'+esc(r.q.q)+'<br><b>'+esc(r.q.a)+'</b></li>'}).join('')+'</ul>'}
+  html+='<div class="actions">'+(miss.length?'<button class="btn red" id="redo">間違いだけやり直す</button>':'')+'<button class="btn" id="again">設定にもどる</button></div></div>';
+  el.innerHTML=html;
+  var rd=$('#redo',el);if(rd)rd.onclick=function(){S.drill={queue:shuffle(miss.map(function(r){return r.q})),i:0,res:[],phase:'q',lastOk:null,done:false};renderDrill()};
+  $('#again',el).onclick=function(){S.drill=null;renderDrill()};
+}
+
+/* ---------- 赤シート ---------- */
+function renderSheet(){
+  var el=$('#p-sheet');
+  var chips=SHEET.map(function(r){return '<button class="chip" data-region="'+r.id+'" aria-pressed="'+(S.region===r.id)+'">'+esc(r.name)+'</button>'}).join('');
+  var cols=SHEET.map(function(r){
+    var lis=r.items.map(function(it){
+      var t=esc(it[1]).replace(/\{([^}]+)\}/g,'<span class="cz" role="button" tabindex="0" aria-label="隠れた語。押すと表示">$1</span>');
+      return '<li>'+(it[0]?'<span class="yr">'+esc(it[0])+'</span>':'')+t+'</li>';
+    }).join('');
+    return '<section class="col'+(S.region===r.id?' is-active':'')+'" data-col="'+r.id+'"><h3>'+esc(r.name)+'</h3><ol>'+lis+'</ol></section>';
+  }).join('');
+  el.innerHTML='<div class="card"><div class="sheetbar"><div><h2 style="margin:0">流れをつかもう</h2><div class="muted">赤い部分をタップして答え合わせ。教科書の年表の穴埋めと同じ流れです。</div></div><div class="row"><button class="btn red" id="hideAll" style="min-height:40px;padding:6px 14px">すべて隠す</button><button class="btn ghost" id="showAll" style="min-height:40px;padding:6px 14px">すべて見る</button></div></div></div>'+
+   '<div class="regions" role="group" aria-label="地域">'+chips+'</div><div class="sheet-grid">'+cols+'</div>';
+  function toggle(t){t.classList.toggle('on')}
+  $$('.cz',el).forEach(function(t){
+    t.addEventListener('click',function(){toggle(t)});
+    t.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle(t)}});
+  });
+  $('#hideAll',el).onclick=function(){$$('.cz',el).forEach(function(t){t.classList.remove('on')})};
+  $('#showAll',el).onclick=function(){$$('.cz',el).forEach(function(t){t.classList.add('on')})};
+  $$('[data-region]',el).forEach(function(b){b.onclick=function(){
+    S.region=b.dataset.region;
+    $$('[data-region]',el).forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+    $$('.col',el).forEach(function(c){c.classList.toggle('is-active',c.dataset.col===S.region)});
+  }});
+}
+
+/* ---------- 記述 ---------- */
+function renderEssay(){
+  var el=$('#p-essay');
+  el.innerHTML='<div class="card"><h2>記述トレーニング</h2><p class="muted" style="margin:0">自分の言葉で書いてから「採点ヒント」を押します。キーワードが入っているかを確認し、模範解答と見比べてください。</p></div><div id="elist" style="display:grid;gap:12px"></div>';
+  var list=$('#elist',el);
+  ESSAYS.forEach(function(e,i){
+    var id='e'+hash(e.q);
+    var det=document.createElement('details');det.className='essay';
+    det.innerHTML='<summary><span style="flex:1;min-width:0"><span class="tag">'+esc(UNAME[e.u])+'</span><br>'+esc(e.q)+'</span><span class="grade" id="g-'+id+'">'+esc(egrades[id]||'')+'</span></summary>'+
+     '<div class="ebody"><label for="ta-'+id+'" class="muted">あなたの答案</label><textarea id="ta-'+id+'" placeholder="ここに書く"></textarea>'+
+     '<div class="actions" style="margin:0"><button class="btn" data-check>採点ヒント</button></div><div data-result hidden></div></div>';
+    list.appendChild(det);
+    var ta=$('textarea',det);ta.value=drafts[id]||'';
+    ta.addEventListener('input',function(){drafts[id]=ta.value;store.set('kk-drafts',drafts)});
+    $('[data-check]',det).onclick=function(){
+      var text=ta.value.normalize('NFKC');
+      var hits=e.kw.map(function(k){var ok=false;try{ok=new RegExp(k[1]).test(text)}catch(x){}return [k[0],ok]});
+      var n=hits.filter(function(h){return h[1]}).length;
+      var res=$('[data-result]',det);res.hidden=false;
+      res.innerHTML='<div class="muted" style="margin-bottom:6px">'+(text.trim()?'含まれていたキーワード '+n+' / '+hits.length:'まず書いてから確認すると効果的です。キーワードは次のとおり。')+'</div>'+
+        '<div class="kw">'+hits.map(function(h){return '<span class="'+(h[1]?'hit':'')+'">'+(h[1]?'✓ ':'')+esc(h[0])+'</span>'}).join('')+'</div>'+
+        '<p class="muted" style="margin:12px 0 4px">模範解答</p><div class="model">'+esc(e.model)+'</div>'+
+        '<p class="muted" style="margin:12px 0 4px">自己評価</p><div class="row">'+['◎','○','△','×'].map(function(g){return '<button class="chip" data-g="'+g+'" aria-pressed="'+(egrades[id]===g)+'">'+g+'</button>'}).join('')+'</div>';
+      $$('[data-g]',res).forEach(function(b){b.onclick=function(){
+        egrades[id]=b.dataset.g;store.set('kk-egrades',egrades);$('#g-'+id,det).textContent=b.dataset.g;
+        $$('[data-g]',res).forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+      }});
+    };
+  });
+}
+
+/* ---------- 年代 ---------- */
+function newYears(){
+  var set=YSETS.filter(function(s){return s.id===S.yset})[0];
+  var pick=shuffle(set.ev).slice(0,Math.min(6,set.ev.length));
+  var seen={};pick=pick.filter(function(p){if(seen[p[0]])return false;seen[p[0]]=1;return true});
+  var order=shuffle(pick.map(function(p,i){return {y:p[0],t:p[1]}}));
+  S.years={items:order,picked:[],checked:false};
+}
+function renderYears(){
+  var el=$('#p-years');
+  if(!S.years)newYears();
+  var Y=S.years;
+  var chips=YSETS.map(function(s){return '<button class="chip" data-set="'+s.id+'" aria-pressed="'+(S.yset===s.id)+'">'+esc(s.name)+'</button>'}).join('');
+  var sorted=Y.items.slice().sort(function(a,b){return a.y-b.y});
+  var right=0;
+  var rows=Y.items.map(function(it,idx){
+    var pos=Y.picked.indexOf(idx);
+    var cls='ev'+(pos>=0?' picked':'');
+    var yy='';
+    if(Y.checked){
+      var correct=sorted.indexOf(it)===pos;if(correct)right++;
+      cls+=correct?' ok':' ng';yy='<span class="yy">'+it.y+'年 '+(correct?'○':'×')+'</span>';
+    }
+    return '<li><button class="'+cls+'" data-i="'+idx+'"'+(Y.checked?' disabled':'')+'><span class="no">'+(pos>=0?(pos+1):'')+'</span><span>'+esc(it.t)+'</span>'+yy+'</button></li>';
+  }).join('');
+  var done=Y.picked.length===Y.items.length;
+  var msg='';
+  if(Y.checked){
+    msg='<div class="verdict"><div><div class="correct">'+right+' / '+Y.items.length+' 正解</div><div class="note">正しい順：'+sorted.map(function(s){return s.y+' '+esc(s.t)}).join(' → ')+'</div></div></div>';
+  }
+  el.innerHTML='<div class="card"><h2>年代の並べ替え</h2><p class="muted" style="margin:0">古い順にタップして番号をつけます。</p><div class="field"><b>範囲</b><div class="row">'+chips+'</div></div></div>'+
+   '<div class="card"><ul class="evlist">'+rows+'</ul>'+msg+
+   '<div class="actions">'+(Y.checked?'<button class="btn red" id="ynext">次の問題</button>':'<button class="btn red" id="ycheck"'+(done?'':' disabled')+'>答え合わせ</button><button class="btn ghost" id="yreset">やり直す</button>')+'</div></div>';
+  $$('[data-set]',el).forEach(function(b){b.onclick=function(){S.yset=b.dataset.set;newYears();renderYears()}});
+  $$('.ev',el).forEach(function(b){b.onclick=function(){
+    var i=+b.dataset.i,p=Y.picked.indexOf(i);
+    if(p>=0)Y.picked.splice(p,1);else Y.picked.push(i);
+    renderYears();
+  }});
+  var yc=$('#ycheck',el);if(yc)yc.onclick=function(){
+    Y.checked=true;yst.done++;
+    var ok=Y.items.every(function(it,idx){return sorted.indexOf(it)===Y.picked.indexOf(idx)});
+    if(ok)yst.perfect++;store.set('kk-years',yst);renderYears();
+  };
+  var yr=$('#yreset',el);if(yr)yr.onclick=function(){Y.picked=[];renderYears()};
+  var yn=$('#ynext',el);if(yn)yn.onclick=function(){newYears();renderYears()};
+}
+
+/* ---------- 記録 ---------- */
+function renderLog(){
+  var el=$('#p-log');
+  var all=counts(UNITS.map(function(u){return u.id}));
+  var bars=UNITS.map(function(u){
+    var c=counts([u.id]);
+    return '<div class="ubar"><span>'+esc(u.name)+'</span><div class="track" role="img" aria-label="覚えた '+c.mast+'、苦手 '+c.weak+'、未挑戦 '+c.fresh+'"><i class="m" style="width:'+(c.n?c.mast/c.n*100:0)+'%"></i><i class="w" style="width:'+(c.n?c.weak/c.n*100:0)+'%"></i></div><span>'+c.mast+' / '+c.n+'</span></div>';
+  }).join('');
+  var weak=QS.filter(function(q){return stats[q.id]&&stats[q.id].last==='w'});
+  var gradeCount=Object.keys(egrades).length;
+  el.innerHTML='<div class="card"><h2>学習の記録</h2>'+bars+
+   '<div class="legend"><span><i style="background:var(--red)"></i>覚えた（直近で正解）</span><span><i style="background:var(--ink2)"></i>苦手（直近で不正解）</span><span>残りは未挑戦</span></div>'+
+   '<div class="stats-line"><span>覚えた <b>'+all.mast+'</b> / '+all.n+'</span><span>記述の自己評価 <b>'+gradeCount+'</b> / '+ESSAYS.length+'</span><span>年代 全問正解 <b>'+yst.perfect+'</b> / '+yst.done+'回</span></div></div>'+
+   '<div class="card"><h2>苦手リスト</h2>'+(weak.length?'<ul class="misslist">'+weak.map(function(q){return '<li>'+esc(q.q)+'<br><b>'+esc(q.a)+'</b></li>'}).join('')+'</ul><div class="actions"><button class="btn red" id="drillWeak">苦手だけ練習する</button></div>':'<div class="empty">苦手な問題はまだありません。ドリルで間違えた問題がここに集まります。</div>')+'</div>'+
+   '<div class="card"><h2>記録のリセット</h2><p class="muted" style="margin:0 0 10px">この端末のブラウザに保存した成績・記述の下書きを消します。</p>'+
+   (S.reset?'<div class="actions" style="margin:0"><button class="btn red" id="rsYes">本当に消す</button><button class="btn ghost" id="rsNo">やめる</button></div>':'<button class="btn ghost" id="rs">リセットする</button>')+'</div>';
+  var dw=$('#drillWeak',el);if(dw)dw.onclick=function(){prefs.pick='onlyweak';prefs.units=UNITS.map(function(u){return u.id});prefs.count=999;savePrefs();S.drill=null;showTab('drill');startDrill()};
+  var rs=$('#rs',el);if(rs)rs.onclick=function(){S.reset=true;renderLog()};
+  var rn=$('#rsNo',el);if(rn)rn.onclick=function(){S.reset=false;renderLog()};
+  var ry=$('#rsYes',el);if(ry)ry.onclick=function(){stats={};yst={done:0,perfect:0};egrades={};drafts={};['kk-stats','kk-years','kk-egrades','kk-drafts'].forEach(function(k){store.set(k,k==='kk-years'?yst:{})});S.reset=false;S.drill=null;renderLog()};
+}
+
+/* ---------- 起動 ---------- */
+var h=(location.hash||'').replace('#','');
+showTab(['board','drill','sheet','essay','years','log'].indexOf(h)>=0?h:'board',true);
+window.addEventListener('hashchange',function(){var x=(location.hash||'').replace('#','');if(['board','drill','sheet','essay','years','log'].indexOf(x)>=0&&x!==S.tab)showTab(x,true)});
+})();
+</script>
+
+</body>
+</html>
